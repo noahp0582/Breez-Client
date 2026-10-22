@@ -21,16 +21,17 @@ public final class GuiTheme {
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-	public final ColorSetting accent = new ColorSetting("Accent color", 0xFF913DE2);
+	public final ColorSetting accent = new ColorSetting("Accent color", 0xFFC4A8F0);
 	public final ColorSetting textColor = new ColorSetting("Text color", 0xFFFFFFFF);
-	public final ColorSetting background = new ColorSetting("Background color", 0xFF141414);
+	public final ColorSetting background = new ColorSetting("Background color", 0xFF17161C);
 	public final NumberSetting backgroundAlpha = new NumberSetting("Background opacity", 0.88, 0.2, 1.0);
 	public final NumberSetting scale = new NumberSetting("Scale", 1.0, 0.6, 2.0);
-	public final BoolSetting rounded = new BoolSetting("Rounded corners", true);
+	public final BoolSetting rounded = new BoolSetting("Rounded corners", false);
 	public final BoolSetting dimBackground = new BoolSetting("Dim game behind GUI", true);
-	public final BoolSetting shadows = new BoolSetting("Window shadows", true);
+	public final BoolSetting shadows = new BoolSetting("Window shadows", false);
 	public final NumberSetting animationSpeed = new NumberSetting("Animation speed", 1.0, 0.0, 3.0);
 	public final EnumSetting<Side> moduleListSide = new EnumSetting<>("HUD module list side", Side.RIGHT);
+	public final BoolSetting otherDimCoords = new BoolSetting("Nether/Overworld coords", false);
 	public final BoolSetting hudShadow = new BoolSetting("HUD text shadow", true);
 	public final BoolSetting toastsEnabled = new BoolSetting("Toast notifications", true);
 	public final NumberSetting toastSeconds = new NumberSetting("Toast duration (s)", 4.0, 1.0, 15.0);
@@ -47,6 +48,7 @@ public final class GuiTheme {
 		shadows.setMeta("Layout", "Soft shadow under windows, tooltips and toasts.");
 		animationSpeed.setMeta("Layout", "Speed of GUI animations. 0 disables them.");
 		moduleListSide.setMeta("HUD", "Which side of the screen the enabled-module list uses.");
+		otherDimCoords.setMeta("HUD", "Show the matching Nether or Overworld coordinates next to your position on the HUD.");
 		hudShadow.setMeta("HUD", "Draw a shadow behind HUD text.");
 		toastsEnabled.setMeta("Toasts", "Show pop-up notifications instead of chat messages.");
 		toastSeconds.setMeta("Toasts", "How long a toast stays on screen.");
@@ -54,7 +56,7 @@ public final class GuiTheme {
 	}
 
 	public List<Setting<?>> settings() {
-		return List.of(accent, textColor, background, backgroundAlpha, scale, rounded, dimBackground, shadows, animationSpeed, moduleListSide, hudShadow,
+		return List.of(accent, textColor, background, backgroundAlpha, scale, rounded, dimBackground, shadows, animationSpeed, moduleListSide, otherDimCoords, hudShadow,
 			toastsEnabled, toastSeconds, toastPosition);
 	}
 

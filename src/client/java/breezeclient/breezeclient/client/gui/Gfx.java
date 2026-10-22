@@ -5,9 +5,21 @@ import breezeclient.breezeclient.core.gui.GuiTheme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 
 /** Thin drawing helper: theme colors, rounded rectangles, text. All coordinates are in GUI space (already scaled). */
 public final class Gfx {
+	/** JetBrains Mono (OFL), the GUI font; see assets/breez-client/font/ui.json. */
+	private static final Style UI_FONT = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("breez-client", "ui")));
+
+	public static Component ui(String s) { return Component.literal(s).withStyle(UI_FONT); }
+
+	/** Width of {@code s} in the GUI font, for code that has no Gfx at hand. */
+	public static int textWidth(String s) { return Minecraft.getInstance().font.width(ui(s)); }
+
 	public final GuiGraphics g;
 	public final Font font;
 	public final GuiTheme theme;
@@ -28,7 +40,7 @@ public final class Gfx {
 
 	public int lineHeight() { return 9; }
 
-	public int width(String s) { return font.width(s); }
+	public int width(String s) { return font.width(ui(s)); }
 
 	public void rect(int x, int y, int w, int h, int c) {
 		if (w > 0 && h > 0) g.fill(x, y, x + w, y + h, c);
@@ -45,6 +57,22 @@ public final class Gfx {
 		rect(x, y + 2, w, h - 4, c);
 		rect(x + 1, y + h - 2, w - 2, 1, c);
 		rect(x + 2, y + h - 1, w - 4, 1, c);
+	}
+
+	/** Always-rounded pill (switch tracks), independent of the "Rounded corners" setting. */
+	public void pill(int x, int y, int w, int h, int c) {
+		rect(x + 2, y, w - 4, 1, c);
+		rect(x + 1, y + 1, w - 2, 1, c);
+		rect(x, y + 2, w, h - 4, c);
+		rect(x + 1, y + h - 2, w - 2, 1, c);
+		rect(x + 2, y + h - 1, w - 4, 1, c);
+	}
+
+	/** Round 6x6 knob. */
+	public void knob(int x, int y, int c) {
+		rect(x + 1, y, 4, 1, c);
+		rect(x, y + 1, 6, 4, c);
+		rect(x + 1, y + 5, 4, 1, c);
 	}
 
 	/** Top-to-bottom gradient. */
@@ -91,9 +119,9 @@ public final class Gfx {
 		rect(x + w - 1, y + 1, 1, h - 2, c);
 	}
 
-	public void text(String s, int x, int y, int color) { g.drawString(font, s, x, y, color, false); }
+	public void text(String s, int x, int y, int color) { g.drawString(font, ui(s), x, y, color, false); }
 
-	public void textShadow(String s, int x, int y, int color) { g.drawString(font, s, x, y, color, true); }
+	public void textShadow(String s, int x, int y, int color) { g.drawString(font, ui(s), x, y, color, true); }
 
 	public void textCentered(String s, int cx, int y, int color) { text(s, cx - width(s) / 2, y, color); }
 

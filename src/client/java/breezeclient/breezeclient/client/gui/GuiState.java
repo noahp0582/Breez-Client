@@ -85,9 +85,9 @@ public final class GuiState {
 
 	/** Returns the saved window entry, creating it from the given defaults. */
 	public static int[] window(String id, int defX, int defY) {
-		int[] s = WINDOWS.computeIfAbsent(id, k -> new int[] {defX, defY, 0, 0});
-		if (s.length < 4) { // saved by a version without the "moved by hand" flag
-			s = java.util.Arrays.copyOf(s, 4);
+		int[] s = WINDOWS.computeIfAbsent(id, k -> new int[] {defX, defY, 0, 0, 0, 0});
+		if (s.length < 6) { // saved by a version without the "moved by hand" flag or the custom size
+			s = java.util.Arrays.copyOf(s, 6);
 			WINDOWS.put(id, s);
 		}
 		return s;

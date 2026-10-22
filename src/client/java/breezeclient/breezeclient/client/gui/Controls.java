@@ -93,8 +93,8 @@ public final class Controls {
 			int bx = x + w - 17, by = y + 2;
 			double on = Anim.to(this, get.getAsBoolean());
 			int track = ColorMath.mix(hit(mx, my) ? ColorMath.mix(g.widgetBg(), 0xFFFFFFFF, 0.15) : g.widgetBg(), g.theme.accentFaded(0.85) | 0xFF000000, on);
-			g.rrect(bx, by, 16, 9, track);
-			g.rrect(bx + 1 + (int) Math.round(on * 7), by + 1, 7, 7, ColorMath.mix(0xFFB8B8C0, 0xFFFFFFFF, on));
+			g.pill(bx, by, 16, 9, track);
+			g.knob(bx + 1 + (int) Math.round(on * 9), by + 1 + 0, ColorMath.mix(0xFFB8B8C0, 0xFFFFFFFF, on));
 		}
 
 		@Override

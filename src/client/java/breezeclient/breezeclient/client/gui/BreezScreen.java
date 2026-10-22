@@ -121,8 +121,8 @@ public abstract class BreezScreen extends Screen {
 	/** Brand and tab padding shrink on narrow screens so every tab stays reachable. */
 	private int[] tabMetrics(net.minecraft.client.gui.Font font) {
 		int tabsW = 0;
-		for (String t : TABS) tabsW += font.width(t);
-		int brand = font.width("Breez") + 12;
+		for (String t : TABS) tabsW += Gfx.textWidth(t);
+		int brand = Gfx.textWidth("Breez") + 12;
 		int pad = 14;
 		if (8 + brand + tabsW + TABS.length * pad > vw) brand = 0;
 		while (pad > 6 && 8 + brand + tabsW + TABS.length * pad > vw) pad--;
@@ -194,7 +194,7 @@ public abstract class BreezScreen extends Screen {
 			int[] m = tabMetrics(Minecraft_font());
 			int x = m[0];
 			for (String t : TABS) {
-				int tw = Minecraft_font().width(t) + m[1];
+				int tw = Gfx.textWidth(t) + m[1];
 				if (mx >= x && mx < x + tw) {
 					if (!t.equals(tab)) Tabs.open(t);
 					return true;

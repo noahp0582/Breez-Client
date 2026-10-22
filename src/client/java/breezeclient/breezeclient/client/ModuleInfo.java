@@ -163,7 +163,7 @@ public final class ModuleInfo {
 		m("BowTrajectory", "Draws where your arrow or trident will hit while you hold a bow, loaded crossbow or trident, and outlines the player or mob it would hit.");
 		m("RealHitBox", "Draws the true hitbox of other entities (what the server uses), so you can compare it with what HitBox makes you aim at.");
 		m("TargetHUD", "A HUD panel for whoever you last hit or are aiming at: name, health bar, armor and distance.");
-		m("MusicHUD", "A HUD line with the music or record that is playing.");
+		m("MusicHUD", "A card with the song playing in Spotify (cover, title, artist, progress, colors from the cover; Windows desktop app), or a line with the game music or record.");
 		m("BlockEntityDebug", "HUD panel and chat listing of the block entities in your chunk by type, straight from the chunk data.");
 		m("LightFinder", "Finds player-placed light sources (torches, lanterns, lamps) deep underground, where nothing natural lights a room.");
 		m("SuspiciousESP", "Highlights single blocks that mark player activity: hoppers, observers, pistons, beacons, ender chests and similar. A few (obsidian, TNT, anvils) also occur in natural structures, so expect some noise.");

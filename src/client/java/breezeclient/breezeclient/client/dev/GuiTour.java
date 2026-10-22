@@ -42,6 +42,15 @@ public final class GuiTour {
 
 	private static void build(Minecraft mc) {
 		int t = 100;
+		STEPS.add(new Step(10, () -> {
+			mc.options.pauseOnLostFocus = false;
+			breezeclient.breezeclient.client.gui.GuiState.HUD.put("musichud", new int[] {150, 130, 0, 0});
+			BreezClientClient.MODULES.get("MusicHUD").setEnabled(true);
+		}));
+		STEPS.add(new Step(95, () -> {
+			mc.setScreen(null);
+			shot(mc);
+		})); // the music card on the plain game view
 		STEPS.add(new Step(t - 20, () -> {
 			for (String n : List.of("StorageESP", "SpawnerESP", "KillSwitch", "Freecam", "PlayerESP", "SusChunks")) {
 				Module m = BreezClientClient.MODULES.get(n);

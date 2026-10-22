@@ -2,6 +2,9 @@ package breezeclient.breezeclient.client.modules;
 
 import breezeclient.breezeclient.client.gui.Gfx;
 import breezeclient.breezeclient.client.hud.HudElements;
+import breezeclient.breezeclient.client.hud.MediaReader;
+import breezeclient.breezeclient.core.gui.ColorMath;
+import net.minecraft.client.renderer.RenderPipelines;
 import breezeclient.breezeclient.client.world.BlockIds;
 import breezeclient.breezeclient.client.world.ChunkScanner;
 import breezeclient.breezeclient.client.world.ScanTarget;
@@ -399,7 +402,7 @@ public final class RenderModules {
 
 	// ---------------------------------------------------------------------------------------------------------------
 
-	/** A HUD line with the music or record that is playing. */
+	/** A HUD card with the Spotify song (cover, title, artist, progress, colors from the cover), or a line with the game music or record. */
 	public static class MusicHud extends Module {
 		private static MusicHud instance;
 		private static volatile String track = "";
@@ -407,10 +410,49 @@ public final class RenderModules {
 		private static boolean listening;
 
 		private final BoolSetting records = add(new BoolSetting("Music discs", true), "General", "Also show jukebox records.");
+		private final BoolSetting spotify = add(new BoolSetting("Spotify", true), "General", "Show the song playing in the Spotify desktop app as a card (Windows). Spotify must be open.");
+		private final BoolSetting artColors = add(new BoolSetting("Colors from album art", true), "General", "Tint the card with the main color of the cover instead of the GUI accent color.");
 
 		public MusicHud() {
 			super("MusicHUD", Category.RENDER);
 			instance = this;
+		}
+
+		private static String clock(long ms) {
+			long s = Math.max(0, ms) / 1000;
+			return (s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
+		}
+
+		/** The card: dark panel tinted by the accent, cover on the left, title and artist, progress bar and time. */
+		private static int[] drawCard(Gfx g, int x, int y, MediaReader.Track t, int accent) {
+			int w = 200, h = 46, art = 38;
+			int bg = ColorMath.mix(0xFF000000, accent | 0xFF000000, 0.11);
+			g.rect(x, y, w, h, ColorMath.withAlpha(bg, 0xEE));
+			g.outline(x, y, w, h, ColorMath.fade(accent, 0.55));
+			if (MediaReader.hasArt() && t.artPath() != null) {
+				g.g.blit(RenderPipelines.GUI_TEXTURED, MediaReader.artTexture(), x + 4, y + 4, 0f, 0f, art, art, MediaReader.ART, MediaReader.ART, MediaReader.ART, MediaReader.ART);
+			} else {
+				g.rect(x + 4, y + 4, art, art, ColorMath.fade(accent, 0.35));
+				g.textCentered("~", x + 4 + art / 2, y + 4 + art / 2 - 4, g.text());
+			}
+			int tx = x + art + 10, tw = w - (tx - x) - 4;
+			int iy = y + 6;
+			if (t.playing()) {
+				for (int j = 0; j < 7; j++) g.rect(tx, iy + j, 1 + Math.min(j, 6 - j), 1, accent);
+			} else {
+				g.rect(tx, iy, 2, 7, accent);
+				g.rect(tx + 4, iy, 2, 7, accent);
+			}
+			g.text(g.fit(t.title(), tw - 10), tx + 10, y + 6, g.text());
+			g.text(g.fit(t.artist(), tw), tx, y + 18, g.dim());
+			String time = clock(t.position()) + " / " + clock(t.durMs());
+			int timeW = g.width(time);
+			int bw = Math.max(20, tw - timeW - 6), by = y + 33;
+			g.rect(tx, by, bw, 3, 0x40FFFFFF);
+			double frac = t.durMs() > 0 ? Math.min(1.0, (double) t.position() / t.durMs()) : 0;
+			g.rect(tx, by, (int) Math.round(bw * frac), 3, accent);
+			g.text(time, x + w - 4 - timeW, y + 30, g.dim());
+			return new int[] {w, h};
 		}
 
 		public static void registerEvents() {
@@ -422,6 +464,14 @@ public final class RenderModules {
 				public int[] draw(Gfx g, int x, int y, boolean preview) {
 					MusicHud m = instance;
 					if (m == null) return new int[] {0, 0};
+					MediaReader.Track t = m.spotify.get() ? MediaReader.track() : null;
+					if (t != null && !t.title().isBlank()) {
+						return drawCard(g, x, y, t, m.artColors.get() && MediaReader.hasArt() ? MediaReader.artColor() : g.accent());
+					}
+					if (preview && m.spotify.get()) {
+						var demo = new MediaReader.Track("Check Yo Self - Remix", "Ice Cube", true, 268000, 273000, System.currentTimeMillis(), null);
+						return drawCard(g, x, y, demo, g.accent());
+					}
 					String s = m.line();
 					if (s.isEmpty()) {
 						if (!preview) return new int[] {0, 0};
@@ -440,10 +490,20 @@ public final class RenderModules {
 		}
 
 		@Override
-		protected void onEnable() { ensureListener(); }
+		protected void onEnable() {
+			ensureListener();
+			if (spotify.get()) MediaReader.start();
+		}
 
 		@Override
-		protected void onTick() { ensureListener(); } // retried here: at startup the sound manager is not built yet
+		protected void onDisable() { MediaReader.stop(); }
+
+		@Override
+		protected void onTick() {
+			ensureListener(); // retried here: at startup the sound manager is not built yet
+			if (spotify.get()) MediaReader.start(); // no-op while it runs; restarts it if Spotify was opened later
+			else MediaReader.stop();
+		}
 
 		private void ensureListener() {
 			if (listening) return;
@@ -470,6 +530,10 @@ public final class RenderModules {
 		}
 
 		@Override
-		public String info() { return line().isEmpty() ? "" : track; }
+		public String info() {
+			MediaReader.Track t = spotify.get() ? MediaReader.track() : null;
+			if (t != null && !t.title().isBlank()) return t.title();
+			return line().isEmpty() ? "" : track;
+		}
 	}
 }

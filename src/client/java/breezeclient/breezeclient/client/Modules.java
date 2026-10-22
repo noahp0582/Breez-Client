@@ -405,11 +405,15 @@ public final class Modules {
 		});
 		c.register(new Command() {
 			public String name() { return "seed"; }
-			public String usage() { return "seed [number or text | clear | verify]"; }
+			public String usage() { return "seed [number or text | clear | verify | status]"; }
 			public void run(String[] a, Consumer<String> reply) {
 				var profile = StaffTracker.profile();
 				if (a.length == 0) {
 					reply.accept(profile.seed() == null ? "No seed set for this server. Use " + c.prefix() + "seed <value>." : "Seed: " + profile.seed());
+					return;
+				}
+				if (a[0].equalsIgnoreCase("status")) {
+					for (String line : seedOres.status().split("\n")) reply.accept(line);
 					return;
 				}
 				if (a[0].equalsIgnoreCase("verify")) {

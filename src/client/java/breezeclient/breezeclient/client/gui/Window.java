@@ -18,7 +18,9 @@ public class Window {
 	/** Not drawn and not clickable (a category with no search match). */
 	public boolean hidden;
 
-	private final int[] state; // x, y, collapsed, moved by hand
+	private final int[] state; // x, y, collapsed, moved by hand, custom height (0 = automatic), custom width (0 = automatic)
+	private static final int MIN_H = HEADER + 24, MIN_W = 90, EDGE = 4, CORNER = 9;
+	private boolean resizeH, resizeW;
 	private boolean dragging;
 	private int dragDx, dragDy;
 	private boolean scrollDrag;
@@ -48,11 +50,13 @@ public class Window {
 
 	public void layout(Gfx g) {
 		if (hidden) return;
+		if (state[5] > 0) w = state[5];
+		if (state[4] > 0) maxH = state[4];
 		open = open < 0 ? (collapsed() ? 0 : 1) : Anim.to(this, collapsed() ? 0 : 1);
 		if (open <= 0) return; // fully collapsed: the last size is kept for the next opening
 		contentH = content.layout(g, x() + PAD, y() + HEADER + PAD - (int) scroll, w - PAD * 2 - 4);
 		int avail = Math.max(14, maxH - HEADER - PAD);
-		viewH = Math.min(contentH + PAD, avail);
+		viewH = state[4] > 0 ? avail : Math.min(contentH + PAD, avail); // a hand-set height is kept even when the content is shorter
 		scroll = ScrollMath.clamp(scroll, contentH + PAD, viewH);
 		Widget r = Widget.reveal;
 		if (r != null && !collapsed() && r.h > 0 && r.x >= x() && r.x < x() + w) {
@@ -78,9 +82,9 @@ public class Window {
 		g.shadow(x, y, w, h);
 		g.rrect(x, y, w, h, g.panel());
 		int head = g.title();
-		g.rgradient(x, y, w, HEADER, Gfx.shade(head, headHover ? 0.16 : 0.09), head);
-		g.rect(x, y + HEADER - 1, w, 1, g.theme.accentFaded(0.35));
-		g.rect(x, y + HEADER - 1, Math.max(8, (int) (w * (0.3 + 0.7 * open))), 1, g.accent());
+		g.rect(x, y, w, HEADER, headHover ? Gfx.shade(head, 0.08) : head);
+		g.rect(x, y + HEADER - 1, w, 1, g.accent());
+		g.outline(x, y, w, h, 0x26FFFFFF);
 		String b = badge == null ? "" : badge.get();
 		int bw = b.isEmpty() ? 0 : g.width(b) + 4;
 		g.text(g.fit(title, w - 22 - bw), x + 6, y + 4, titleColorOverride != 0 ? titleColorOverride : g.text());
@@ -90,6 +94,11 @@ public class Window {
 		g.scissor(x, y + HEADER, w, h - HEADER);
 		content.render(g, inContent(mx, my) ? mx : -1000, inContent(mx, my) ? my : -1000);
 		g.endScissor();
+		if (!collapsed()) {
+			int gc = resizeH || resizeW || (mx >= x + w - CORNER && my >= y + h - CORNER) ? g.text() : g.dim();
+			for (int i = 0; i < 3; i++) g.rect(x + w - 3 - i * 3, y + h - 2, 2, 1, gc); // resize grip
+			for (int i = 0; i < 2; i++) g.rect(x + w - 2, y + h - 3 - i * 3, 1, 2, gc);
+		}
 		if (contentH + PAD > viewH && !collapsed()) {
 			int track = viewH;
 			double thumb = ScrollMath.thumbHeight(contentH + PAD, viewH, track, 12);
@@ -102,6 +111,11 @@ public class Window {
 	/** @return true when the click landed on this window. */
 	public boolean click(int mx, int my, int button) {
 		if (!hit(mx, my)) return false;
+		if (button == 0 && !collapsed() && my >= y() + height() - EDGE) { // bottom edge: height; bottom-right corner: both
+			resizeH = true;
+			resizeW = mx >= x() + w - CORNER;
+			return true;
+		}
 		if (my < y() + HEADER) {
 			if (button == 0) {
 				dragging = true;
@@ -121,7 +135,11 @@ public class Window {
 	}
 
 	public void drag(int mx, int my, int screenW, int screenH) {
-		if (dragging) {
+		if (resizeH || resizeW) {
+			if (resizeH) state[4] = Math.max(MIN_H, Math.min(700, my - y()));
+			if (resizeW) state[5] = Math.max(MIN_W, Math.min(500, mx - x()));
+			state[3] = 1;
+		} else if (dragging) {
 			state[3] = 1;
 			moveTo(Math.max(-w + 30, Math.min(screenW - 30, mx - dragDx)), Math.max(0, Math.min(screenH - HEADER, my - dragDy)));
 		} else if (scrollDrag) {
@@ -134,6 +152,8 @@ public class Window {
 
 	public void release(int mx, int my) {
 		dragging = false;
+		resizeH = false;
+		resizeW = false;
 		scrollDrag = false;
 		content.release(mx, my);
 	}

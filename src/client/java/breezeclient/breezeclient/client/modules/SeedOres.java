@@ -13,9 +13,12 @@ import breezeclient.breezeclient.core.settings.StringSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -36,6 +39,7 @@ public class SeedOres extends Module {
 	private final NumberSetting simRadius = add(new NumberSetting("Simulate radius (chunks)", 8, 2, 16));
 	private final BoolSetting onlyHidden = add(new BoolSetting("Only hidden ores", true));
 	private final BoolSetting tracers = add(new BoolSetting("Tracers", false));
+	private final BoolSetting hideOthers = add(new BoolSetting("Hide other ores", true));
 	private final EnumMap<OreKind, BoolSetting> kinds = new EnumMap<>(OreKind.class);
 
 	private final Map<Long, Map<BlockPos, BlockState>> sims = new HashMap<>();
@@ -43,6 +47,8 @@ public class SeedOres extends Module {
 	private ResourceKey<Level> activeDim;
 	private int ticks;
 	private String warned = "";
+	/** Ore blocks this module turned into stone on the client, with what they were, so they can be put back. */
+	private final Map<BlockPos, BlockState> hidden = new HashMap<>();
 
 	public SeedOres() {
 		super("SeedOres", Category.WORLD);
@@ -72,6 +78,57 @@ public class SeedOres extends Module {
 	}
 
 	@Override
+	protected void onDisable() {
+		ClientLevel level = Minecraft.getInstance().level;
+		if (level != null) restoreHidden(level);
+		hidden.clear();
+	}
+
+	private static BlockState hostOf(BlockState ore) {
+		String path = BuiltInRegistries.BLOCK.getKey(ore.getBlock()).getPath();
+		if (path.startsWith("deepslate_")) return Blocks.DEEPSLATE.defaultBlockState();
+		if (path.startsWith("nether_") || path.equals("ancient_debris")) return Blocks.NETHERRACK.defaultBlockState();
+		return Blocks.STONE.defaultBlockState();
+	}
+
+	private void restoreHidden(ClientLevel level) {
+		for (var en : hidden.entrySet()) {
+			if (level.getChunkSource().getChunk(en.getKey().getX() >> 4, en.getKey().getZ() >> 4, false) != null) level.setBlock(en.getKey(), en.getValue(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+		}
+		hidden.clear();
+	}
+
+	/**
+	 * Client-side xray filter: in every simulated chunk, an ore block that the seed does not predict (or whose kind is switched
+	 * off) is drawn as its stone. Anti-xray servers fill the world with decoy ores; this leaves only the real ones visible.
+	 */
+	private void hideUnpredicted(ClientLevel level) {
+		int budget = 400;
+		for (var en : sims.entrySet()) {
+			long key = en.getKey();
+			LevelChunk c = level.getChunkSource().getChunk(ChunkPos.getX(key), ChunkPos.getZ(key), false);
+			if (c == null) continue;
+			Map<BlockPos, BlockState> predicted = en.getValue();
+			int minSection = c.getMinY() >> 4;
+			LevelChunkSection[] sections = c.getSections();
+			for (int i = 0; i < sections.length; i++) {
+				if (sections[i].hasOnlyAir() || !sections[i].maybeHas(st -> OreKind.of(st) != null)) continue;
+				for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+					BlockState st = sections[i].getBlockState(x, y, z);
+					if (OreKind.of(st) == null) continue;
+					BlockPos p = new BlockPos(c.getPos().getMinBlockX() + x, ((minSection + i) << 4) + y, c.getPos().getMinBlockZ() + z);
+					BlockState pr = predicted.get(p);
+					OreKind pk = pr == null ? null : OreKind.of(pr);
+					if (pk != null && kinds.get(pk).get() && pr.getBlock() == st.getBlock()) continue; // a real ore of a kind you want
+					hidden.put(p, st);
+					level.setBlock(p, hostOf(st), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+					if (--budget <= 0) return;
+				}
+			}
+		}
+	}
+
+	@Override
 	protected void onTick() {
 		Minecraft mc = Minecraft.getInstance();
 		ClientLevel level = mc.level;
@@ -90,7 +147,10 @@ public class SeedOres extends Module {
 			activeSeed = seed;
 			activeDim = level.dimension();
 		}
-		if (++ticks % 100 == 0) sims.keySet().removeIf(k -> !ChunkScanner.loadedChunks().contains(k));
+		if (++ticks % 100 == 0) {
+			sims.keySet().removeIf(k -> !ChunkScanner.loadedChunks().contains(k));
+			hidden.keySet().removeIf(p -> !ChunkScanner.loadedChunks().contains(ChunkPos.asLong(p.getX() >> 4, p.getZ() >> 4)));
+		}
 
 		ChunkPos mine = mc.player.chunkPosition();
 		int r = simRadius.asInt();
@@ -108,6 +168,10 @@ public class SeedOres extends Module {
 			ChunkPos cp = new ChunkPos(key);
 			if (!SeedOreSim.ready(level, cp)) continue;
 			sims.put(key, SeedOreSim.simulate(level, cp, seed));
+		}
+		if (ticks % 4 == 0) {
+			if (hideOthers.get()) hideUnpredicted(level);
+			else if (!hidden.isEmpty()) restoreHidden(level);
 		}
 	}
 
@@ -140,11 +204,54 @@ public class SeedOres extends Module {
 		}
 	}
 
+	/** Why nothing is drawn, step by step; shown by ".seed status". */
+	public String status() {
+		Minecraft mc = Minecraft.getInstance();
+		ClientLevel level = mc.level;
+		if (level == null || mc.player == null) return "not in a world";
+		StringBuilder sb = new StringBuilder();
+		Long seed = seed();
+		sb.append("module ").append(enabled() ? "ON" : "OFF (enable SeedOres first)").append('\n');
+		sb.append("seed ").append(seed == null ? "NOT SET (.seed <value> or the Seed setting)" : seed + (seedOverride.get().isBlank() ? " (from .seed for this server)" : " (from the Seed setting)")).append('\n');
+		sb.append("dimension ").append(level.dimension().identifier()).append(SeedOreSim.supports(level.dimension()) ? " (supported)" : " (NOT supported: only overworld and nether)").append('\n');
+		ChunkPos mine = mc.player.chunkPosition();
+		int r = simRadius.asInt(), loaded = 0, inRadius = 0, ready = 0;
+		for (long key : ChunkScanner.loadedChunks()) {
+			loaded++;
+			if (Math.max(Math.abs(ChunkPos.getX(key) - mine.x), Math.abs(ChunkPos.getZ(key) - mine.z)) > r) continue;
+			inRadius++;
+			if (SeedOreSim.ready(level, new ChunkPos(key))) ready++;
+		}
+		sb.append("chunks loaded ").append(loaded).append(", within simulate radius ").append(inRadius).append(", with all 8 neighbours loaded ").append(ready).append(", simulated ").append(sims.size()).append('\n');
+		int predicted = 0, inRange = 0, carved = 0, alreadyShown = 0, drawn = 0;
+		var pos = mc.gameRenderer.getMainCamera().position();
+		double r2 = range.get() * range.get();
+		for (var chunk : sims.values()) {
+			for (var en : chunk.entrySet()) {
+				BlockPos p = en.getKey();
+				OreKind kind = OreKind.of(en.getValue());
+				if (kind == null || !kinds.get(kind).get()) continue;
+				predicted++;
+				double dx = p.getX() + 0.5 - pos.x, dy = p.getY() + 0.5 - pos.y, dz = p.getZ() + 0.5 - pos.z;
+				if (dx * dx + dy * dy + dz * dz > r2) continue;
+				inRange++;
+				BlockState actual = mc.level.getBlockState(p);
+				if (actual.isAir() || !actual.getFluidState().isEmpty()) carved++;
+				else if (onlyHidden.get() && OreKind.of(actual) != null) alreadyShown++;
+				else drawn++;
+			}
+		}
+		sb.append("predicted ores ").append(predicted).append(", in range ").append(inRange).append(": drawn ").append(drawn).append(", carved/flooded ").append(carved)
+			.append(", already visible (Only hidden ores is ").append(onlyHidden.get() ? "ON" : "off").append(") ").append(alreadyShown);
+		return sb.toString();
+	}
+
 	/** Compares predictions with the ore blocks actually present in the simulated chunks. Only meaningful without anti-xray. */
 	public String verify() {
 		Minecraft mc = Minecraft.getInstance();
 		ClientLevel level = mc.level;
 		if (level == null) return "not in a world";
+		restoreHidden(level); // compare against what the server really sent; the next tick hides the decoys again
 		Map<OreKind, int[]> stats = new EnumMap<>(OreKind.class); // {predicted, predictedAndActual, actual, actualAndPredicted}
 		for (OreKind k : OreKind.values()) stats.put(k, new int[4]);
 		Map<BlockPos, BlockState> predicted = new HashMap<>();

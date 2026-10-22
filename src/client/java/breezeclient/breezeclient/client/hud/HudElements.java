@@ -79,7 +79,8 @@ public final class HudElements {
 				else {
 					s = String.format("XYZ %d %d %d", p.getBlockX(), p.getBlockY(), p.getBlockZ());
 					var dim = Minecraft.getInstance().level.dimension();
-					if (dim == net.minecraft.world.level.Level.OVERWORLD) s += String.format("  (Nether %d %d)", p.getBlockX() / 8, p.getBlockZ() / 8);
+					if (!GuiState.THEME.otherDimCoords.get()) { /* only your own position */ }
+					else if (dim == net.minecraft.world.level.Level.OVERWORLD) s += String.format("  (Nether %d %d)", p.getBlockX() / 8, p.getBlockZ() / 8);
 					else if (dim == net.minecraft.world.level.Level.NETHER) s += String.format("  (Overworld %d %d)", p.getBlockX() * 8, p.getBlockZ() * 8);
 				}
 				text(g, s, x, y, g.text());

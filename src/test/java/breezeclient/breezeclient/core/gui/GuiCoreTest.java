@@ -115,7 +115,7 @@ class GuiCoreTest {
 		c.fromJsonString("[1,2]");
 		c.fromJsonString("{\"Scale\": 99, \"Accent color\": \"red\"}");
 		assertEquals(2.0, c.scale.get()); // clamped
-		assertEquals(0xFF913DE2, c.accent.get()); // wrong type ignored
+		assertEquals(0xFFC4A8F0, c.accent.get()); // wrong type ignored
 	}
 
 	@Test

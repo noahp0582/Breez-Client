@@ -56,18 +56,22 @@ public class ModulesScreen extends BreezScreen {
 			boolean hovered = hit(mx, my);
 			double on = Anim.to(module, module.enabled());
 			double hov = Anim.to(this, hovered);
-			if (on > 0.01) g.rgradient(x, y, w, h, ColorMath.fade(Gfx.shade(g.accent(), 0.14), 0.9 * on), ColorMath.fade(g.accent(), 0.62 * on));
+			if (on > 0.01) g.rect(x, y, w, h, ColorMath.fade(g.accent(), 0.22 * on));
 			if (hov > 0.01) g.rrect(x, y, w, h, ((int) (hov * 0x26) << 24) | 0xFFFFFF);
 			g.rect(x + 1, y + 2, 2, h - 4, module.detection().color()); // detection badge: green / amber / red
 			String key = module.key() >= 0 ? Controls.KeyBind.keyName(module.key()) : "";
-			int rightW = hovered ? 12 : key.isEmpty() ? 0 : g.width(key) + 6;
+			int swW = 24;
+			int rightW = swW + (hovered ? 8 : key.isEmpty() ? 0 : g.width(key) + 4);
 			int nameColor = ColorMath.mix(g.dim(), g.text(), Math.max(on, hov * 0.6)) | 0xFF000000;
 			g.text(g.fit(module.name(), w - rightW - 8), x + 6, y + 3, nameColor);
+			int sx = x + w - swW - 2, sy = y + (h - 10) / 2;
+			g.pill(sx, sy, 20, 10, ColorMath.mix(g.widgetBg(), g.accent() | 0xFF000000, on));
+			g.knob(sx + 2 + (int) Math.round(on * 10), sy + 2, ColorMath.mix(0xFF9A9AA2, 0xFF000000 | ColorMath.mix(g.text(), 0xFF000000, 0.0), on));
 			if (hovered) {
 				int c = onDots(mx, my) ? g.text() : g.dim();
 				for (int i = 0; i < 3; i++) g.rect(x + w - 7, y + 3 + i * 3, 2, 2, c); // the "more" dots: settings
 			} else if (!key.isEmpty()) {
-				g.text(key, x + w - g.width(key) - 3, y + 3, module.enabled() ? g.text() : g.dim());
+				g.text(key, sx - g.width(key) - 4, y + 3, module.enabled() ? g.text() : g.dim());
 			}
 			if (onDots(mx, my)) {
 				Widget.pendingTooltip = "Settings for " + module.name() + " (right click works too)";

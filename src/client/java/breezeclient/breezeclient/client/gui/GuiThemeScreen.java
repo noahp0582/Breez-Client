@@ -5,7 +5,7 @@ import breezeclient.breezeclient.core.gui.GuiTheme;
 public class GuiThemeScreen extends SettingsScreen {
 	/** name, accent, background, text */
 	private static final Object[][] PRESETS = {
-		{"Breez", 0xFF913DE2, 0xFF141414, 0xFFFFFFFF},
+		{"Breez", 0xFFC4A8F0, 0xFF17161C, 0xFFFFFFFF},
 		{"Ocean", 0xFF2F9BFF, 0xFF0E141C, 0xFFEAF4FF},
 		{"Mint", 0xFF2ECC8F, 0xFF0F1512, 0xFFEFFFF6},
 		{"Sunset", 0xFFFF7A45, 0xFF181210, 0xFFFFF3EA},
