@@ -31,6 +31,7 @@ public final class GuiTheme {
 	public final BoolSetting shadows = new BoolSetting("Window shadows", false);
 	public final NumberSetting animationSpeed = new NumberSetting("Animation speed", 1.0, 0.0, 3.0);
 	public final EnumSetting<Side> moduleListSide = new EnumSetting<>("HUD module list side", Side.RIGHT);
+	public final BoolSetting showCoords = new BoolSetting("Show coordinates", false);
 	public final BoolSetting otherDimCoords = new BoolSetting("Nether/Overworld coords", false);
 	public final BoolSetting hudShadow = new BoolSetting("HUD text shadow", true);
 	public final BoolSetting toastsEnabled = new BoolSetting("Toast notifications", true);
@@ -48,6 +49,7 @@ public final class GuiTheme {
 		shadows.setMeta("Layout", "Soft shadow under windows, tooltips and toasts.");
 		animationSpeed.setMeta("Layout", "Speed of GUI animations. 0 disables them.");
 		moduleListSide.setMeta("HUD", "Which side of the screen the enabled-module list uses.");
+		showCoords.setMeta("HUD", "Show your XYZ coordinates on the HUD.");
 		otherDimCoords.setMeta("HUD", "Show the matching Nether or Overworld coordinates next to your position on the HUD.");
 		hudShadow.setMeta("HUD", "Draw a shadow behind HUD text.");
 		toastsEnabled.setMeta("Toasts", "Show pop-up notifications instead of chat messages.");
@@ -56,7 +58,7 @@ public final class GuiTheme {
 	}
 
 	public List<Setting<?>> settings() {
-		return List.of(accent, textColor, background, backgroundAlpha, scale, rounded, dimBackground, shadows, animationSpeed, moduleListSide, otherDimCoords, hudShadow,
+		return List.of(accent, textColor, background, backgroundAlpha, scale, rounded, dimBackground, shadows, animationSpeed, moduleListSide, showCoords, otherDimCoords, hudShadow,
 			toastsEnabled, toastSeconds, toastPosition);
 	}
 

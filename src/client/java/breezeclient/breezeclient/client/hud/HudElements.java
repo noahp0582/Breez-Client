@@ -73,6 +73,7 @@ public final class HudElements {
 			public int[] defaultPos() { return new int[] {4, 16}; }
 			public boolean rightAnchored() { return false; }
 			public int[] draw(Gfx g, int x, int y, boolean preview) {
+				if (!preview && !GuiState.THEME.showCoords.get()) return new int[] {0, 0};
 				var p = Minecraft.getInstance().player;
 				String s;
 				if (p == null) s = "XYZ 0 64 0";
