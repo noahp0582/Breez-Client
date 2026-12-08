@@ -74,11 +74,24 @@ public final class RotationController {
 		Rotation cur = new Rotation(p.getYRot(), p.getXRot());
 		double degPerSec = maxStep * 20.0 * breezeclient.breezeclient.client.gui.GuiState.CLIENT.rotationSpeed.get();
 		Rotation next = MOTION.advance(cur, target, degPerSec, dt, q);
-		p.setYRot(next.yaw());
-		p.setXRot(next.pitch());
+		turnBy(p, Rotations.wrapDegrees(next.yaw() - cur.yaw()), next.pitch() - cur.pitch());
 		if (AimMotion.arrived(next, target, q)) {
 			target = null;
 			MOTION.reset();
 		}
+	}
+
+	/**
+	 * Turns the camera mid-frame the way the mouse does ({@code Entity.turn}): the previous-tick angles move too. The
+	 * camera draws the angle interpolated between the last tick and now, so moving only the current angle would show
+	 * a fraction of each step and then jump when the next tick starts.
+	 */
+	public static void turnBy(LocalPlayer p, float dYaw, float dPitch) {
+		float pitch = Math.max(-90f, Math.min(90f, p.getXRot() + dPitch));
+		float applied = pitch - p.getXRot();
+		p.setYRot(p.getYRot() + dYaw);
+		p.setXRot(pitch);
+		p.yRotO += dYaw;
+		p.xRotO = Math.max(-90f, Math.min(90f, p.xRotO + applied));
 	}
 }

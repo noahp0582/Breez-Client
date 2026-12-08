@@ -8,7 +8,7 @@ import breezeclient.breezeclient.core.settings.EnumSetting;
 import breezeclient.breezeclient.core.settings.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Items;
 
 import java.util.Random;
@@ -32,7 +32,7 @@ public class HoverTotem extends Module {
 	protected void onTick() {
 		Minecraft mc = Minecraft.getInstance();
 		var p = mc.player;
-		if (p == null || mc.gameMode == null || !(mc.screen instanceof AbstractContainerScreen<?> screen)) {
+		if (p == null || mc.gameMode == null || !(mc.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
 			wait = -1;
 			return;
 		}
@@ -57,6 +57,6 @@ public class HoverTotem extends Module {
 		if (wait < 0) wait = limiter.nextDelayTicks(delay.get(), 1, 0);
 		if (wait-- > 0) return;
 		wait = -1;
-		mc.gameMode.handleInventoryMouseClick(menu.containerId, slot, 40, ClickType.SWAP, p);
+		mc.gameMode.handleContainerInput(menu.containerId, slot, 40, ContainerInput.SWAP, p);
 	}
 }

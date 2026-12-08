@@ -43,7 +43,7 @@ public class CoverageMap extends Module {
 		g.rect(x - 1, y - 1, size + 2, size + 2, 0xAA000000);
 		Minecraft mc = Minecraft.getInstance();
 		boolean live = mc.player != null && mc.level != null;
-		int pcx = live ? mc.player.chunkPosition().x : 0, pcz = live ? mc.player.chunkPosition().z : 0;
+		int pcx = live ? mc.player.chunkPosition().x() : 0, pcz = live ? mc.player.chunkPosition().z() : 0;
 		for (int dx = -r; dx <= r; dx++) {
 			for (int dz = -r; dz <= r; dz++) {
 				boolean seen = live ? CoverageTracker.seen(pcx + dx, pcz + dz) : (dx * dx + dz * dz) < (r * r) / 3;

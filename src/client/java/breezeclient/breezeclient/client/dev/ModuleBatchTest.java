@@ -182,7 +182,7 @@ public final class ModuleBatchTest {
 		});
 		at(103, () -> mc().options.keyAttack.setDown(true));
 		at(110, () -> {
-			check("AutoTool picks the pickaxe", slot() == 1, "slot " + slot() + ", hit " + mc().hitResult + ", attackDown " + mc().options.keyAttack.isDown() + ", screen " + mc().screen + ", enabled " + mod("AutoTool").enabled());
+			check("AutoTool picks the pickaxe", slot() == 1, "slot " + slot() + ", hit " + mc().hitResult + ", attackDown " + mc().options.keyAttack.isDown() + ", screen " + mc().gui.screen() + ", enabled " + mod("AutoTool").enabled());
 			mc().options.keyAttack.setDown(false);
 		});
 		at(114, () -> check("AutoTool restores the slot", slot() == 0, "slot " + slot()));
@@ -197,7 +197,7 @@ public final class ModuleBatchTest {
 		at(200, () -> {
 			var level = mc().level;
 			boolean stoneGone = level.getBlockState(new net.minecraft.core.BlockPos(0, 149, 0)).isAir() && level.getBlockState(new net.minecraft.core.BlockPos(0, 148, 0)).isAir();
-			check("AutoMine breaks the stone under the crosshair", stoneGone, "149=" + level.getBlockState(new net.minecraft.core.BlockPos(0, 149, 0)).getBlock() + " 148=" + level.getBlockState(new net.minecraft.core.BlockPos(0, 148, 0)).getBlock() + " 147=" + level.getBlockState(new net.minecraft.core.BlockPos(0, 147, 0)).getBlock() + " attackDown=" + mc().options.keyAttack.isDown() + " grabbed=" + mc().mouseHandler.isMouseGrabbed() + " screen=" + mc().screen + " hit=" + describeHit() + " enabled=" + mod("AutoMine").enabled() + " playerY=" + mc().player.getY());
+			check("AutoMine breaks the stone under the crosshair", stoneGone, "149=" + level.getBlockState(new net.minecraft.core.BlockPos(0, 149, 0)).getBlock() + " 148=" + level.getBlockState(new net.minecraft.core.BlockPos(0, 148, 0)).getBlock() + " 147=" + level.getBlockState(new net.minecraft.core.BlockPos(0, 147, 0)).getBlock() + " attackDown=" + mc().options.keyAttack.isDown() + " grabbed=" + mc().mouseHandler.isMouseGrabbed() + " screen=" + mc().gui.screen() + " hit=" + describeHit() + " enabled=" + mod("AutoMine").enabled() + " playerY=" + mc().player.getY());
 			boolean chest = level.getBlockState(new net.minecraft.core.BlockPos(0, 144, 0)).is(net.minecraft.world.level.block.Blocks.CHEST);
 			// the column is 145-149 stone; the chest sits below it, so it must survive however far the mining went
 			check("AutoMine never breaks a container", chest, "");
@@ -242,13 +242,13 @@ public final class ModuleBatchTest {
 			give("inventory.11", "minecraft:totem_of_undying");
 		});
 		at(305, () -> {
-			mc().setScreen(new InventoryScreen(mc().player));
+			mc().gui.setScreen(new InventoryScreen(mc().player));
 			set("AutoInvTotem", "Delay (ticks)", 1.0);
 			on("AutoInvTotem");
 		});
 		at(335, () -> {
 			check("AutoInvTotem fills the offhand", mc().player.getOffhandItem().is(Items.TOTEM_OF_UNDYING), "offhand " + mc().player.getOffhandItem());
-			mc().setScreen(null);
+			mc().gui.setScreen(null);
 			off("AutoInvTotem");
 		});
 
@@ -441,7 +441,7 @@ public final class ModuleBatchTest {
 		});
 		at(860, () -> {
 			check("AutoSpawnerSell presses the sell button", "1".equals(mod("AutoSpawnerSell").info()), "info '" + mod("AutoSpawnerSell").info() + "'");
-			check("AutoSpawnerSell closes the window", mc().screen == null, "screen " + mc().screen);
+			check("AutoSpawnerSell closes the window", mc().gui.screen() == null, "screen " + mc().gui.screen());
 			off("AutoSpawnerSell");
 		});
 
@@ -494,7 +494,7 @@ public final class ModuleBatchTest {
 		ticks++;
 		mc.options.pauseOnLostFocus = false; // the window is not focused during an unattended run
 		if (ticks < 25) SelfTest.reviveAtStart(mc); // an earlier test may have left the player dead
-		if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
 		var now = STEPS.get(ticks);
 		if (now == null) return;
 		for (Runnable r : now) {

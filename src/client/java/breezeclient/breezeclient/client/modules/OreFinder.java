@@ -30,13 +30,13 @@ public class OreFinder extends EspModule {
 
 	private boolean wanted(BlockState s) {
 		if (debris.get() && s.is(Blocks.ANCIENT_DEBRIS)) return true;
-		if (diamond.get() && s.is(BlockTags.DIAMOND_ORES)) return true;
-		if (emerald.get() && s.is(BlockTags.EMERALD_ORES)) return true;
+		if (diamond.get() && s.is(net.minecraft.tags.BlockItemTags.DIAMOND_ORES.block())) return true;
+		if (emerald.get() && s.is(net.minecraft.tags.BlockItemTags.EMERALD_ORES.block())) return true;
 		if (gold.get() && (s.is(BlockTags.GOLD_ORES) || s.is(Blocks.NETHER_GOLD_ORE))) return true;
 		if (iron.get() && s.is(BlockTags.IRON_ORES)) return true;
-		if (redstone.get() && s.is(BlockTags.REDSTONE_ORES)) return true;
-		if (lapis.get() && s.is(BlockTags.LAPIS_ORES)) return true;
-		if (coal.get() && s.is(BlockTags.COAL_ORES)) return true;
+		if (redstone.get() && s.is(net.minecraft.tags.BlockItemTags.REDSTONE_ORES.block())) return true;
+		if (lapis.get() && s.is(net.minecraft.tags.BlockItemTags.LAPIS_ORES.block())) return true;
+		if (coal.get() && s.is(net.minecraft.tags.BlockItemTags.COAL_ORES.block())) return true;
 		if (copper.get() && s.is(BlockTags.COPPER_ORES)) return true;
 		return quartz.get() && s.is(Blocks.NETHER_QUARTZ_ORE);
 	}
@@ -65,13 +65,13 @@ public class OreFinder extends EspModule {
 	@Override
 	protected int colorOf(BlockState s) {
 		if (s.is(Blocks.ANCIENT_DEBRIS)) return 0xFFB5651D;
-		if (s.is(BlockTags.DIAMOND_ORES)) return 0xFF33EEFF;
-		if (s.is(BlockTags.EMERALD_ORES)) return 0xFF22DD55;
+		if (s.is(net.minecraft.tags.BlockItemTags.DIAMOND_ORES.block())) return 0xFF33EEFF;
+		if (s.is(net.minecraft.tags.BlockItemTags.EMERALD_ORES.block())) return 0xFF22DD55;
 		if (s.is(BlockTags.GOLD_ORES) || s.is(Blocks.NETHER_GOLD_ORE)) return 0xFFFFD700;
 		if (s.is(BlockTags.IRON_ORES)) return 0xFFD8AF93;
-		if (s.is(BlockTags.REDSTONE_ORES)) return 0xFFFF2222;
-		if (s.is(BlockTags.LAPIS_ORES)) return 0xFF2244FF;
-		if (s.is(BlockTags.COAL_ORES)) return 0xFF444444;
+		if (s.is(net.minecraft.tags.BlockItemTags.REDSTONE_ORES.block())) return 0xFFFF2222;
+		if (s.is(net.minecraft.tags.BlockItemTags.LAPIS_ORES.block())) return 0xFF2244FF;
+		if (s.is(net.minecraft.tags.BlockItemTags.COAL_ORES.block())) return 0xFF444444;
 		if (s.is(BlockTags.COPPER_ORES)) return 0xFFE07B53;
 		return 0xFFEEEEEE;
 	}

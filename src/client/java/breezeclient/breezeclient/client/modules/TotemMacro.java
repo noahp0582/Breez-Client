@@ -5,7 +5,7 @@ import breezeclient.breezeclient.core.Module;
 import breezeclient.breezeclient.core.humanize.ActionLimiter;
 import breezeclient.breezeclient.core.settings.NumberSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Items;
 
 import java.util.Random;
@@ -40,7 +40,7 @@ public class TotemMacro extends Module {
 		if (--wait > 0) return;
 		wait = -1;
 		// Inventory menu slot numbering: 9-35 main inventory, 36-44 hotbar, 45 offhand. Button 40 = swap with offhand.
-		mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, slot, 40, ClickType.SWAP, p);
+		mc.gameMode.handleContainerInput(p.inventoryMenu.containerId, slot, 40, ContainerInput.SWAP, p);
 	}
 
 	private int findTotem(net.minecraft.client.player.LocalPlayer p) {

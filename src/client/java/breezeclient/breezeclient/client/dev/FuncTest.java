@@ -165,6 +165,12 @@ public final class FuncTest {
 		return m == null ? "" : m.info();
 	}
 
+	/** The last number in a text such as the particle count ("SQ 163 T 163" since 26.x). */
+	private static int lastInt(String s) {
+		java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)\\D*$").matcher(s.trim());
+		return m.find() ? Integer.parseInt(m.group(1)) : 0;
+	}
+
 	private static int infoInt(String name) {
 		String s = info(name).replaceAll("[^0-9].*$", "");
 		try {
@@ -442,7 +448,7 @@ public final class FuncTest {
 		int[] centre = {0, 0};
 		at(t += 40, () -> {
 			look(0, -60); // the sky behind the crosshair
-			Screenshot.takeScreenshot(mc().getMainRenderTarget(), img -> {
+			Screenshot.takeScreenshot(mc().gameRenderer.mainRenderTarget(), img -> {
 				centre[0] = img.getPixel(img.getWidth() / 2, img.getHeight() / 2);
 				img.close();
 			});
@@ -454,7 +460,7 @@ public final class FuncTest {
 			set("CustomCrosshair", "Color", 0xFFFF0000);
 			on("CustomCrosshair");
 		});
-		at(t += 5, () -> Screenshot.takeScreenshot(mc().getMainRenderTarget(), img -> {
+		at(t += 5, () -> Screenshot.takeScreenshot(mc().gameRenderer.mainRenderTarget(), img -> {
 			centre[1] = img.getPixel(img.getWidth() / 2, img.getHeight() / 2);
 			img.close();
 		}));
@@ -491,11 +497,11 @@ public final class FuncTest {
 			on("HitParticles");
 			on("TargetHUD");
 			set("HitParticles", "Amount", 40.0);
-			particles[0] = Integer.parseInt(mc().particleEngine.countParticles().trim());
+			particles[0] = lastInt(mc().particleEngine.countParticles());
 			mc().gameMode.attack(mc().player, z);
 		});
 		at(t + 2, () -> {
-			int now = Integer.parseInt(mc().particleEngine.countParticles().trim());
+			int now = lastInt(mc().particleEngine.countParticles());
 			check("HitParticles bursts particles on a hit", now >= particles[0] + 20, particles[0] + " -> " + now + " particles");
 			Object target = field(breezeclient.breezeclient.client.modules.RenderModules.TargetHud.class, "target");
 			check("TargetHUD picks up what you hit", target instanceof Zombie, "target " + target);
@@ -677,10 +683,10 @@ public final class FuncTest {
 			set("HoverTotem", "Mode", breezeclient.breezeclient.client.modules.HoverTotem.Mode.INVENTORY);
 			on("HoverTotem");
 		});
-		at(t + 50, () -> mc().setScreen(new InventoryScreen(mc().player)));
+		at(t + 50, () -> mc().gui.setScreen(new InventoryScreen(mc().player)));
 		await(t + 51, 40, "HoverTotem moves a totem to the offhand from the open inventory", () -> mc().player.getOffhandItem().is(Items.TOTEM_OF_UNDYING), () -> "offhand " + mc().player.getOffhandItem());
 		at(t + 95, () -> {
-			mc().setScreen(null);
+			mc().gui.setScreen(null);
 			off("HoverTotem");
 			give("armor.chest", "minecraft:air");
 			give("inventory.12", "minecraft:elytra");
@@ -808,15 +814,15 @@ public final class FuncTest {
 		at(t += 10, () -> on("AutoSell"));
 		at(t + 1, () -> AWAITS.add(new Await("AutoSell runs the command and moves items into the sell window", ticks + 400, () -> {
 			// open the "shop" once the module has sent its command, as a server would
-			if (mc().screen == null && GAME_MSGS.stream().anyMatch(s -> s.contains("selling")) && count(Items.COBBLESTONE) > 0) {
+			if (mc().gui.screen() == null && GAME_MSGS.stream().anyMatch(s -> s.contains("selling")) && count(Items.COBBLESTONE) > 0) {
 				var hit = new BlockHitResult(new Vec3(2.5, 150.5, -5.5), Direction.SOUTH, new BlockPos(2, 150, -6), false);
 				mc().gameMode.useItemOn(mc().player, InteractionHand.MAIN_HAND, hit);
 			}
 			return count(Items.COBBLESTONE) == 0 && infoInt("AutoSell") > 0;
-		}, () -> "cobblestone left " + count(Items.COBBLESTONE) + ", sold '" + info("AutoSell") + "', screen " + mc().screen)));
+		}, () -> "cobblestone left " + count(Items.COBBLESTONE) + ", sold '" + info("AutoSell") + "', screen " + mc().gui.screen())));
 		at(t += 420, () -> {
 			off("AutoSell");
-			if (mc().screen != null) mc().player.closeContainer();
+			if (mc().gui.screen() != null) mc().player.closeContainer();
 		});
 
 		// gliding: AutoFirework boosts when slow, ElytraGlide steers the pitch
@@ -893,9 +899,9 @@ public final class FuncTest {
 			spec[0] = otherPlayer("Watcher", 777_002, true, new Vec3(4.5, 152, 4.5));
 		});
 		await(t + 1, 20, "SpectatorAlert notices a spectator nearby", () -> {
-			Object title = field(mc().gui, "title");
+			Object title = field(mc().gui.hud, "title");
 			return infoInt("SpectatorAlert") == 1 && title != null && title.toString().contains("Spectator nearby");
-		}, () -> "info '" + info("SpectatorAlert") + "', title " + field(mc().gui, "title"));
+		}, () -> "info '" + info("SpectatorAlert") + "', title " + field(mc().gui.hud, "title"));
 		at(t + 25, () -> {
 			removeEntity(spec[0]);
 			off("SpectatorAlert");
@@ -979,10 +985,10 @@ public final class FuncTest {
 		mc.options.pauseOnLostFocus = false;
 		if (ticks < 25) SelfTest.reviveAtStart(mc);
 		if (mc.player == null || mc.level == null) return;
-		if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-		if (mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen) {
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen) {
 			mc.player.respawn();
-			mc.setScreen(null);
+			mc.gui.setScreen(null);
 		}
 		try {
 			List<Runnable> now = STEPS.remove(ticks);

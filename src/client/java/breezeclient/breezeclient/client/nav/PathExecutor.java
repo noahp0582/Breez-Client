@@ -113,7 +113,7 @@ public final class PathExecutor {
 			fail("not in a world");
 			return;
 		}
-		if (mc.screen != null) { // never fight with an open menu
+		if (mc.gui.screen() != null) { // never fight with an open menu
 			release();
 			return;
 		}
@@ -311,7 +311,7 @@ public final class PathExecutor {
 		if (!p.onGround() && p.getY() >= prev.y() + 1.0 && placeCooldown == 0) {
 			BlockHitResult hit = new BlockHitResult(new Vec3(prev.x() + 0.5, prev.y(), prev.z() + 0.5), Direction.UP, new BlockPos(prev.x(), prev.y() - 1, prev.z()), false);
 			mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, hit);
-			p.swing(InteractionHand.MAIN_HAND);
+			breezeclient.breezeclient.client.input.Swing.use(p, InteractionHand.MAIN_HAND);
 			placeCooldown = 6;
 		}
 	}
@@ -342,7 +342,7 @@ public final class PathExecutor {
 					return;
 				}
 				mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, new BlockHitResult(loc, face, support, false));
-				p.swing(InteractionHand.MAIN_HAND);
+				breezeclient.breezeclient.client.input.Swing.use(p, InteractionHand.MAIN_HAND);
 				placeCooldown = 4;
 			}
 		} else {

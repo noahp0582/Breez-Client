@@ -28,7 +28,7 @@ public class SpawnerNametags extends Module {
 	protected void onRender(RenderFrame f) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return;
-		Vec3 cp = mc.gameRenderer.getMainCamera().position();
+		Vec3 cp = mc.gameRenderer.mainCamera().position();
 		double r2 = range.get() * range.get();
 		int c = color.get() | 0xFF000000;
 		for (long key : ChunkScanner.loadedChunks()) {

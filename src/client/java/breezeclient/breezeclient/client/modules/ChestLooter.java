@@ -17,7 +17,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.DispenserMenu;
 import net.minecraft.world.inventory.HopperMenu;
 import net.minecraft.world.inventory.ShulkerBoxMenu;
@@ -80,7 +80,7 @@ public class ChestLooter extends Module {
 		worldTick++;
 		Minecraft mc = Minecraft.getInstance();
 		var p = mc.player;
-		if (p == null || mc.gameMode == null || !(mc.screen instanceof AbstractContainerScreen<?> screen)) {
+		if (p == null || mc.gameMode == null || !(mc.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
 			lastScreen = null;
 			return;
 		}
@@ -97,7 +97,7 @@ public class ChestLooter extends Module {
 			if (s.container == p.getInventory() || !s.hasItem()) continue;
 			ItemStack st = s.getItem();
 			if (mode.get() == Mode.LISTED && !IdPattern.matchesAny(items.get(), BuiltInRegistries.ITEM.getKey(st.getItem()).toString())) continue;
-			mc.gameMode.handleInventoryMouseClick(menu.containerId, s.index, 0, ClickType.QUICK_MOVE, p);
+			mc.gameMode.handleContainerInput(menu.containerId, s.index, 0, ContainerInput.QUICK_MOVE, p);
 			wait = limiter.nextDelayTicks(delay.get(), delay.get() * 0.35, 1);
 			return;
 		}

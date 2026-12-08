@@ -14,6 +14,6 @@ public final class ChatCommands {
 
 	public static void print(String text) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.gui != null) mc.gui.getChat().addMessage(Component.literal("[Breez] " + text));
+		if (mc.gui != null) mc.gui.hud.getChat().addClientSystemMessage(Component.literal("[Breez] " + text));
 	}
 }

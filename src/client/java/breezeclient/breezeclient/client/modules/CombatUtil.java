@@ -49,7 +49,7 @@ final class CombatUtil {
 			return false;
 		}
 		mc.gameMode.attack(p, target);
-		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+		breezeclient.breezeclient.client.input.Swing.punch(p);
 		return true;
 	}
 

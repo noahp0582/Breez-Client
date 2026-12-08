@@ -57,9 +57,9 @@ public class SpectatorAlert extends Module {
 
 	private void alert(Minecraft mc, String name, double distance) {
 		int stay = (int) Math.round(seconds.get() * 20);
-		mc.gui.setTimes(5, stay, 10);
-		mc.gui.setSubtitle(Component.literal("§7" + name + " §8- §f" + Math.round(distance) + "m"));
-		mc.gui.setTitle(Component.literal("§cSpectator nearby"));
+		mc.gui.hud.setTimes(5, stay, 10);
+		mc.gui.hud.setSubtitle(Component.literal("§7" + name + " §8- §f" + Math.round(distance) + "m"));
+		mc.gui.hud.setTitle(Component.literal("§cSpectator nearby"));
 		if (sound.get()) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.2f));
 		if (chat.get()) EspModule.say("Spectator nearby: " + name + " (" + Math.round(distance) + "m)");
 	}

@@ -21,7 +21,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -329,13 +329,13 @@ public class SpawnerPickup extends Module {
 			broken(mc);
 			return;
 		}
-		if (mc.screen != null) { // vanilla only continues an attack with no screen open; do not burn the timeout
+		if (mc.gui.screen() != null) { // vanilla only continues an attack with no screen open; do not burn the timeout
 			mc.options.keyAttack.setDown(false);
 			return;
 		}
 		RotationController.aimAtPoint(center(target), 12f);
 		if (RotationController.busy() && !onTarget(mc)) return;
-		mc.options.keyAttack.setDown(true);
+		if (mc.hitResult instanceof BlockHitResult bh && bh.getBlockPos().equals(target)) breezeclient.breezeclient.client.input.Swing.dig(mc, p, target, bh.getDirection());
 		mineTicks++;
 		if (awaysDone < lookAways.asInt() && mineTicks >= lookAwayAt) go(State.LOOK_AWAY, 0);
 		else if (mineTicks > 20 * 40) giveUp(mc, "mining timed out");
@@ -360,13 +360,13 @@ public class SpawnerPickup extends Module {
 			broken(mc);
 			return;
 		}
-		if (mc.screen != null) {
+		if (mc.gui.screen() != null) {
 			mc.options.keyAttack.setDown(false);
 			return;
 		}
 		RotationController.aimAtPoint(center(target), 12f);
 		if (RotationController.busy() && !onTarget(mc)) return;
-		mc.options.keyAttack.setDown(true);
+		if (mc.hitResult instanceof BlockHitResult bh && bh.getBlockPos().equals(target)) breezeclient.breezeclient.client.input.Swing.dig(mc, p, target, bh.getDirection());
 		mineTicks++;
 		if (awaysDone < lookAways.asInt() && mineTicks >= lookAwayAt) go(State.LOOK_AWAY, 0);
 		else if (mineTicks > 20 * 40) giveUp(mc, "mining timed out");
@@ -475,7 +475,7 @@ public class SpawnerPickup extends Module {
 		if (mc.hitResult instanceof BlockHitResult bh && bh.getBlockPos().equals(c)) {
 			if (stage++ % 20 == 0) {
 				mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, bh);
-				p.swing(InteractionHand.MAIN_HAND);
+				breezeclient.breezeclient.client.input.Swing.use(p, net.minecraft.world.InteractionHand.MAIN_HAND);
 				clickedChest = true;
 			}
 			if (stage > 100) stop("could not open the ender chest");
@@ -500,7 +500,7 @@ public class SpawnerPickup extends Module {
 			// only slots of the player's own inventory, only spawners
 			if (s.container == p.getInventory() && s.getItem().is(Items.SPAWNER)) {
 				depositCarried = carried;
-				mc.gameMode.handleInventoryMouseClick(menu.containerId, s.index, 0, ClickType.QUICK_MOVE, p);
+				mc.gameMode.handleContainerInput(menu.containerId, s.index, 0, ContainerInput.QUICK_MOVE, p);
 				timer = limiter.nextDelayTicks(5, 1.5, 2);
 				return;
 			}

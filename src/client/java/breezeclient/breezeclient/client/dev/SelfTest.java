@@ -22,20 +22,35 @@ import java.util.List;
  */
 public final class SelfTest {
 	private static int ticks = -1;
+	private static String lastScreen = "";
 
 	private SelfTest() {}
 
 	/** The world keeps the player between test runs, dead ones too (the passive test drops the player from y=100): respawn. */
 	static void reviveAtStart(Minecraft mc) {
 		if (mc.player == null) return;
-		if (mc.player.isDeadOrDying() || mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen) {
+		if (mc.player.isDeadOrDying() || mc.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen) {
 			mc.player.respawn();
-			mc.setScreen(null);
+			mc.gui.setScreen(null);
 		}
 	}
 
 	public static void register() {
 		if (System.getenv("BREEZ_SELFTEST") == null) return;
+		// the test world was made in an older version; quick play then waits on "back up first?" forever
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			String name = mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getName() + " " + mc.gui.screen().getTitle().getString();
+			if (!name.equals(lastScreen)) org.slf4j.LoggerFactory.getLogger("breez-selftest").info("screen: {}", lastScreen = name);
+			if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.BackupConfirmScreen s) {
+				try {
+					var f = net.minecraft.client.gui.screens.BackupConfirmScreen.class.getDeclaredField("onProceed");
+					f.setAccessible(true);
+					((net.minecraft.client.gui.screens.BackupConfirmScreen.Listener) f.get(s)).proceed(false, false);
+				} catch (ReflectiveOperationException e) {
+					throw new IllegalStateException(e); // dev test only
+				}
+			}
+		});
 		if (GuiTour.register() || NavTest.register() || ExtraTest.register() || RelogTest.register() || ModuleBatchTest.register() || BuildTest.register() || DigTest.register() || AimBowTest.register() || AutoMessageTest.register() || AllModulesTest.register() || PearlTest.register() || FuncTest.register() || MpTest.register()) return;
 		ClientPlayConnectionEvents.JOIN.register((h, s, mc) -> ticks = 0);
 		ClientTickEvents.END_CLIENT_TICK.register(SelfTest::tick);
@@ -49,7 +64,7 @@ public final class SelfTest {
 			server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "execute as @a in minecraft:overworld run tp @s 0 100 0"));
 		}
 		if (ticks == 60) {
-			if (server != null) StaffTracker.profile().setSeed(String.valueOf(server.getWorldData().worldGenOptions().seed()));
+			if (server != null) StaffTracker.profile().setSeed(String.valueOf(server.overworld().getSeed()));
 			for (String n : List.of("StorageESP", "SpawnerESP", "AmethystDetector", "OreFinder", "Fullbright", "PlayerESP", "SusChunks", "SeedOres", "StaffList", "BlockESP", "ClusterESP", "NewChunks", "TrailFinder", "StashFinder", "BlockEntityESP", "EntityStorageESP", "PortalESP", "HoleESP", "SpawnerNametags", "MobESP", "WeatherNotifier", "CustomFOV", "Zoom", "FreeLook", "SkinProtect", "JumpCircles", "HitParticles", "NameProtect", "CustomCrosshair", "AimAssist", "Triggerbot", "HoverTotem", "AnchorMacro", "DoubleAnchor", "MaceSwap", "MaceBomber", "ShieldBreaker", "FastUse",
 				"AutoDoubleHand", "AutoInvTotem", "TotemOffhand", "AutoJumpReset", "NoHitDelay", "CrystalOptimizer", "StaticHitBoxes", "SpearSwap", "AutoHitCrystal", "Sprint", "AutoFirework", "AutoTool",
 				"Fakeplayer", "AntiTrap", "ChunkFinder", "NetheriteFinder", "PlayerChunks", "BlockNotifier", "PearlTrajectory", "BowTrajectory", "RealHitBox", "TargetHUD", "MusicHUD",
@@ -82,7 +97,7 @@ public final class SelfTest {
 	/** New/old chunk counts within 6 chunks of the player. */
 	private static String ageSummary(Minecraft mc) {
 		int n = 0, o = 0, u = 0;
-		int pcx = mc.player.chunkPosition().x, pcz = mc.player.chunkPosition().z;
+		int pcx = mc.player.chunkPosition().x(), pcz = mc.player.chunkPosition().z();
 		for (int dx = -6; dx <= 6; dx++) {
 			for (int dz = -6; dz <= 6; dz++) {
 				switch (breezeclient.breezeclient.client.world.ChunkAgeTracker.state(pcx + dx, pcz + dz)) {

@@ -63,7 +63,7 @@ public final class ModuleInfo {
 		m("NewChunks", "Marks chunks that were freshly generated while you watched (new) and chunks that already existed (old). Old chunks inside new terrain are where players have been.");
 		m("TrailFinder", "Points to old chunks that border unexplored chunks: the places a player trail or base continues.");
 		m("StashFinder", "Scores chunks by storage, redstone, decoration or spawners, ignores natural dungeons, and logs every find to stashes.csv.");
-		m("BlockEntityESP", "Highlights block entities from the chunk data itself: chests, spawners, signs (with text), beds and more, even when hidden or camouflaged.");
+		m("BlockEntityESP", "Highlights block entities from the chunk data itself: chests, spawners, signs (with text) and more, even when hidden or camouflaged.");
 		m("EntityStorageESP", "Finds stashes that are entities: chest boats and minecarts, pack animals with chests, item frames, armor stands.");
 		m("PortalESP", "Highlights nether portals.");
 		m("HoleESP", "Finds 1x1 holes walled on all sides; green ones are bedrock/obsidian safe holes.");

@@ -50,7 +50,7 @@ public final class MpTest {
 		if (finished || ticks < 0) return;
 		ticks++;
 		mc.options.pauseOnLostFocus = false;
-		if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
 		int since = ticks - joinedAt;
 		if (joins == 1 && since == 40 && mc.player != null) {
 			for (Module m : BreezClientClient.MODULES.all()) if (m.enabled()) m.setEnabled(false);

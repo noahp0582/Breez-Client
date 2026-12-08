@@ -8,7 +8,7 @@ import breezeclient.breezeclient.core.settings.EnumSetting;
 import breezeclient.breezeclient.core.settings.NumberSetting;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Replaces the vanilla crosshair with a configurable one. */
 public class CustomCrosshair extends Module {
@@ -30,16 +30,16 @@ public class CustomCrosshair extends Module {
 	public static void registerEvents() {
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (g, dt) -> {
 			if (instance != null && instance.enabled()) instance.draw(g);
-			else original.render(g, dt);
+			else original.extractRenderState(g, dt);
 		});
 	}
 
-	private void rect(GuiGraphics g, int x, int y, int w, int h, int c) {
+	private void rect(GuiGraphicsExtractor g, int x, int y, int w, int h, int c) {
 		if (outline.get()) g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xCC000000);
 		g.fill(x, y, x + w, y + h, c);
 	}
 
-	private void draw(GuiGraphics g) {
+	private void draw(GuiGraphicsExtractor g) {
 		int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
 		int t = thickness.asInt(), s = size.asInt(), gp = gap.asInt(), c = color.get();
 		int half = t / 2;

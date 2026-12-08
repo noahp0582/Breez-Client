@@ -65,7 +65,7 @@ class CommandManagerTest {
 	@Test
 	void bindSetsKey() {
 		cm.handle(".bind fly f", out::add);
-		assertEquals(70, fly.key());
+		assertEquals(9, fly.key()); // SDL scancode of F
 		cm.handle(".bind fly none", out::add);
 		assertEquals(-1, fly.key());
 	}
@@ -127,8 +127,10 @@ class CommandManagerTest {
 
 	@Test
 	void functionKeys() {
-		assertEquals(290, CommandManager.keyFromName("f1"));
-		assertEquals(301, CommandManager.keyFromName("f12"));
-		assertEquals(344, CommandManager.keyFromName("rshift"));
+		assertEquals(58, CommandManager.keyFromName("f1"));
+		assertEquals(69, CommandManager.keyFromName("f12"));
+		assertEquals(229, CommandManager.keyFromName("rshift"));
+		assertEquals(4, CommandManager.keyFromName("a"));
+		assertEquals(39, CommandManager.keyFromName("0"));
 	}
 }

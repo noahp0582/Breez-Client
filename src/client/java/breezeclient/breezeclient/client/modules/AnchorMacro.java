@@ -53,7 +53,7 @@ public class AnchorMacro extends Module {
 	protected void onTick() {
 		Minecraft mc = Minecraft.getInstance();
 		var p = mc.player;
-		if (p == null || mc.gameMode == null || mc.level == null || mc.screen != null) return;
+		if (p == null || mc.gameMode == null || mc.level == null || mc.gui.screen() != null) return;
 		if (timer > 0) {
 			timer--;
 			return;
@@ -84,7 +84,7 @@ public class AnchorMacro extends Module {
 				}
 				p.getInventory().setSelectedSlot(glow);
 				mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, hit);
-				p.swing(InteractionHand.MAIN_HAND);
+				breezeclient.breezeclient.client.input.Swing.use(p, net.minecraft.world.InteractionHand.MAIN_HAND);
 				next(Phase.SWITCH, (int) delay.get().doubleValue());
 			}
 			case SWITCH -> {
@@ -95,7 +95,7 @@ public class AnchorMacro extends Module {
 			}
 			case EXPLODE -> {
 				mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, hit);
-				p.swing(InteractionHand.MAIN_HAND);
+				breezeclient.breezeclient.client.input.Swing.use(p, net.minecraft.world.InteractionHand.MAIN_HAND);
 				done++;
 				if (done >= cycles.asInt()) {
 					if (restore.get() && startSlot >= 0) p.getInventory().setSelectedSlot(startSlot);

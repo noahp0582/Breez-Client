@@ -1,10 +1,9 @@
 package breezeclient.breezeclient.client.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Pressing and releasing game key bindings on behalf of a module. {@link KeyMapping#setAll()} only re-syncs keyboard
@@ -30,10 +29,20 @@ public final class Keys {
 
 	private static boolean physicallyDown(Minecraft mc, KeyMapping k) {
 		if (mc.getWindow() == null) return false;
-		InputConstants.Key key = KeyBindingHelper.getBoundKeyOf(k);
+		InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(k);
 		if (key == null || key.getValue() == InputConstants.UNKNOWN.getValue()) return false;
-		if (key.getType() == InputConstants.Type.MOUSE) return GLFW.glfwGetMouseButton(mc.getWindow().handle(), key.getValue()) == GLFW.GLFW_PRESS;
-		if (key.getType() == InputConstants.Type.KEYSYM) return InputConstants.isKeyDown(mc.getWindow(), key.getValue());
+		if (key.getType() == InputConstants.Type.MOUSE) return mouseDown(mc, key.getValue());
+		if (key.getType() == InputConstants.Type.KEYBOARD) return InputConstants.isKeyDown(key.getValue());
 		return false;
+	}
+
+	// shortcut: only the three main buttons are tracked by the game; side buttons read as up, which only means a toggle may not restore them.
+	private static boolean mouseDown(Minecraft mc, int button) {
+		return switch (button) {
+			case InputConstants.MOUSE_BUTTON_LEFT -> mc.mouseHandler.isLeftPressed();
+			case InputConstants.MOUSE_BUTTON_RIGHT -> mc.mouseHandler.isRightPressed();
+			case InputConstants.MOUSE_BUTTON_MIDDLE -> mc.mouseHandler.isMiddlePressed();
+			default -> false;
+		};
 	}
 }

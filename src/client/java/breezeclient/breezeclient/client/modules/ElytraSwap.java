@@ -6,7 +6,7 @@ import breezeclient.breezeclient.core.Module;
 import breezeclient.breezeclient.core.humanize.ActionLimiter;
 import breezeclient.breezeclient.core.settings.NumberSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -69,9 +69,9 @@ public class ElytraSwap extends Module {
 		if (wait-- > 0) return;
 		int id = p.inventoryMenu.containerId;
 		switch (step) {
-			case 0 -> mc.gameMode.handleInventoryMouseClick(id, source, 0, ClickType.PICKUP, p);
-			case 1 -> mc.gameMode.handleInventoryMouseClick(id, CHEST_MENU_SLOT, 0, ClickType.PICKUP, p);
-			case 2 -> mc.gameMode.handleInventoryMouseClick(id, source, 0, ClickType.PICKUP, p);
+			case 0 -> mc.gameMode.handleContainerInput(id, source, 0, ContainerInput.PICKUP, p);
+			case 1 -> mc.gameMode.handleContainerInput(id, CHEST_MENU_SLOT, 0, ContainerInput.PICKUP, p);
+			case 2 -> mc.gameMode.handleContainerInput(id, source, 0, ContainerInput.PICKUP, p);
 			default -> {
 				setEnabled(false);
 				return;

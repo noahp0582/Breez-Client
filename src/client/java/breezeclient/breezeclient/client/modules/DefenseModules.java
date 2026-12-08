@@ -12,7 +12,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Items;
 
 import java.util.Random;
@@ -53,7 +53,7 @@ public final class DefenseModules {
 		protected void onTick() {
 			Minecraft mc = Minecraft.getInstance();
 			LocalPlayer p = mc.player;
-			if (p == null || mc.screen != null) return;
+			if (p == null || mc.gui.screen() != null) return;
 			double hp = p.getHealth() + p.getAbsorptionAmount();
 			boolean low = hp <= health.get();
 			if (ours >= 0 && p.getInventory().getSelectedSlot() != ours) { // you picked another slot yourself: leave it alone
@@ -94,7 +94,7 @@ public final class DefenseModules {
 		protected void onTick() {
 			Minecraft mc = Minecraft.getInstance();
 			LocalPlayer p = mc.player;
-			if (p == null || mc.gameMode == null || !(mc.screen instanceof InventoryScreen)) {
+			if (p == null || mc.gameMode == null || !(mc.gui.screen() instanceof InventoryScreen)) {
 				wait = -1;
 				return;
 			}
@@ -113,10 +113,10 @@ public final class DefenseModules {
 			if (needOffhand) {
 				if (src < 0) src = menuTotem(p, true);
 				if (src < 0) return;
-				mc.gameMode.handleInventoryMouseClick(id, src, 40, ClickType.SWAP, p);
+				mc.gameMode.handleContainerInput(id, src, 40, ContainerInput.SWAP, p);
 			} else {
 				if (src < 0) return;
-				mc.gameMode.handleInventoryMouseClick(id, src, slotIdx, ClickType.SWAP, p);
+				mc.gameMode.handleContainerInput(id, src, slotIdx, ContainerInput.SWAP, p);
 			}
 		}
 	}
@@ -161,7 +161,7 @@ public final class DefenseModules {
 				back = -1;
 				return;
 			}
-			if (mc.screen != null || isTotem(p.getOffhandItem()) || (!replaceHeld.get() && !p.getOffhandItem().isEmpty())) {
+			if (mc.gui.screen() != null || isTotem(p.getOffhandItem()) || (!replaceHeld.get() && !p.getOffhandItem().isEmpty())) {
 				wait = -1;
 				return;
 			}
@@ -205,7 +205,7 @@ public final class DefenseModules {
 			int hurt = p.hurtTime;
 			boolean fresh = hurt > 0 && lastHurt == 0;
 			lastHurt = hurt;
-			if (!fresh || mc.screen != null || !p.onGround() || p.isUsingItem()) return;
+			if (!fresh || mc.gui.screen() != null || !p.onGround() || p.isUsingItem()) return;
 			if (onlyWhileMoving.get() && p.getDeltaMovement().horizontalDistanceSqr() < 1e-4) return;
 			if (!limiter.chance(chance.get() / 100.0)) return;
 			Keys.press(mc.options.keyJump);

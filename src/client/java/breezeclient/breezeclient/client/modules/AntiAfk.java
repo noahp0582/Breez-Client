@@ -40,7 +40,7 @@ public class AntiAfk extends Module {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
 		if (jumpTicks > 0 && --jumpTicks == 0) Keys.release(mc.options.keyJump);
-		if (--wait > 0 || RotationController.busy() || mc.screen != null) return;
+		if (--wait > 0 || RotationController.busy() || mc.gui.screen() != null) return;
 		wait = next();
 		if (jump.get() && limiter.chance(0.3)) {
 			Keys.press(mc.options.keyJump);

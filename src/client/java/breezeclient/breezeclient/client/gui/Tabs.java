@@ -19,7 +19,7 @@ public final class Tabs {
 		};
 	}
 
-	public static void open(String tab) { Minecraft.getInstance().setScreen(create(tab)); }
+	public static void open(String tab) { Minecraft.getInstance().gui.setScreen(create(tab)); }
 
 	public static void openLast() { open(GuiState.lastTab); }
 }

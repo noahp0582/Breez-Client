@@ -57,7 +57,7 @@ public class TunnelFinder extends Module {
 	public static List<Run> runsIn(int cx, int cz) {
 		TunnelFinder m = instance;
 		if (m == null || !m.enabled()) return List.of();
-		return m.byChunk.getOrDefault(ChunkPos.asLong(cx, cz), List.of());
+		return m.byChunk.getOrDefault(ChunkPos.pack(cx, cz), List.of());
 	}
 
 	public static Set<Long> chunkKeys() {
@@ -103,7 +103,7 @@ public class TunnelFinder extends Module {
 		// tunnels dug while you are around: the chunks near you are read again once a minute
 		if (ticks % 1200 == 0) {
 			ChunkPos here = mc.player.chunkPosition();
-			scanned.removeIf(k -> Math.max(Math.abs(ChunkPos.getX(k) - here.x), Math.abs(ChunkPos.getZ(k) - here.z)) <= 2);
+			scanned.removeIf(k -> Math.max(Math.abs(ChunkPos.getX(k) - here.x()), Math.abs(ChunkPos.getZ(k) - here.z())) <= 2);
 		}
 		int every = Math.max(1, 20 / Math.max(1, rate.asInt()));
 		if (ticks % every != 0) return;
@@ -113,7 +113,7 @@ public class TunnelFinder extends Module {
 		boolean found = false;
 		for (long key : ChunkScanner.loadedChunks()) {
 			if (scanned.contains(key)) continue;
-			long dx = ChunkPos.getX(key) - me.x, dz = ChunkPos.getZ(key) - me.z, d = dx * dx + dz * dz;
+			long dx = ChunkPos.getX(key) - me.x(), dz = ChunkPos.getZ(key) - me.z(), d = dx * dx + dz * dz;
 			if (d < bestD) {
 				bestD = d;
 				best = key;
@@ -149,8 +149,8 @@ public class TunnelFinder extends Module {
 		for (TunnelScan.Segment s : TunnelScan.find(g, minLength.asInt())) {
 			runs.add(new Run(cx * 16 + s.x() - 1, minY + s.y(), cz * 16 + s.z() - 1, s.alongX(), s.length()));
 		}
-		if (runs.isEmpty()) byChunk.remove(ChunkPos.asLong(cx, cz));
-		else byChunk.put(ChunkPos.asLong(cx, cz), runs);
+		if (runs.isEmpty()) byChunk.remove(ChunkPos.pack(cx, cz));
+		else byChunk.put(ChunkPos.pack(cx, cz), runs);
 	}
 
 	@Override

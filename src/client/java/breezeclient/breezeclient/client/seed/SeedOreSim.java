@@ -29,10 +29,11 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.AbstractOreFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.OreFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
+import net.minecraft.world.level.levelgen.feature.BlockReplacement;
+import net.minecraft.world.level.levelgen.feature.ScatteredOreFeature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
@@ -83,7 +84,7 @@ public final class SeedOreSim {
 	public static boolean supports(ResourceKey<Level> dim) { return dim == Level.OVERWORLD || dim == Level.NETHER; }
 
 	private static synchronized HolderLookup.Provider lookup() {
-		if (lookup == null) lookup = VanillaRegistries.createLookup();
+		if (lookup == null) lookup = VanillaRegistries.createWorldLookup();
 		return lookup;
 	}
 
@@ -111,8 +112,8 @@ public final class SeedOreSim {
 	// terrain model --------------------------------------------------------------------------------------------------
 
 	private static boolean isOre(BlockState s) {
-		return s.is(BlockTags.COAL_ORES) || s.is(BlockTags.IRON_ORES) || s.is(BlockTags.GOLD_ORES) || s.is(BlockTags.DIAMOND_ORES)
-			|| s.is(BlockTags.REDSTONE_ORES) || s.is(BlockTags.LAPIS_ORES) || s.is(BlockTags.COPPER_ORES) || s.is(BlockTags.EMERALD_ORES)
+		return s.is(net.minecraft.tags.BlockItemTags.COAL_ORES.block()) || s.is(BlockTags.IRON_ORES) || s.is(BlockTags.GOLD_ORES) || s.is(net.minecraft.tags.BlockItemTags.DIAMOND_ORES.block())
+			|| s.is(net.minecraft.tags.BlockItemTags.REDSTONE_ORES.block()) || s.is(net.minecraft.tags.BlockItemTags.LAPIS_ORES.block()) || s.is(BlockTags.COPPER_ORES) || s.is(net.minecraft.tags.BlockItemTags.EMERALD_ORES.block())
 			|| s.is(Blocks.NETHER_GOLD_ORE) || s.is(Blocks.NETHER_QUARTZ_ORE) || s.is(Blocks.ANCIENT_DEBRIS);
 	}
 
@@ -210,8 +211,7 @@ public final class SeedOreSim {
 			java.util.Arrays.sort(sorted);
 			for (int index : sorted) {
 				PlacedFeature pf = data.features().get(index);
-				ConfiguredFeature<?, ?> cf = pf.feature().value();
-				if (cf.feature() != Feature.ORE && cf.feature() != Feature.SCATTERED_ORE) continue;
+				if (!(pf.feature().value() instanceof AbstractOreFeature cf)) continue;
 				random.setFeatureSeed(decoration, index, step);
 				STATS[6]++;
 				try {
@@ -228,7 +228,7 @@ public final class SeedOreSim {
 		Set<Holder<Biome>> out = new HashSet<>();
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
-				LevelChunk c = level.getChunkSource().getChunk(cp.x + dx, cp.z + dz, false);
+				LevelChunk c = level.getChunkSource().getChunk(cp.x() + dx, cp.z() + dz, false);
 				if (c == null) continue;
 				for (LevelChunkSection s : c.getSections()) {
 					s.getBiomes().getAll(h -> {
@@ -243,18 +243,18 @@ public final class SeedOreSim {
 
 	/** True when this chunk and all 8 neighbours are loaded, so the simulation sees the same terrain the generator did. */
 	public static boolean ready(ClientLevel level, ChunkPos cp) {
-		for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (level.getChunkSource().getChunk(cp.x + dx, cp.z + dz, false) == null) return false;
+		for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (level.getChunkSource().getChunk(cp.x() + dx, cp.z() + dz, false) == null) return false;
 		return true;
 	}
 
 	// feature placement ----------------------------------------------------------------------------------------------
 
-	private static void place(Run run, Dim dim, WorldGenLevel proxy, PlacedFeature pf, ConfiguredFeature<?, ?> cf, BlockPos origin) {
+	private static void place(Run run, Dim dim, WorldGenLevel proxy, PlacedFeature pf, AbstractOreFeature cf, BlockPos origin) {
 		PlacementContext ctx = new PlacementContext(proxy, dim.generator(), Optional.of(pf));
 		Stream<BlockPos> stream = Stream.of(origin);
-		for (PlacementModifier m : pf.placement()) stream = stream.flatMap(p -> m.getPositions(ctx, run.random, p));
-		OreConfiguration cfg = (OreConfiguration) cf.config();
-		boolean scattered = cf.feature() == Feature.SCATTERED_ORE;
+		for (PlacementModifier m : pf.placement()) stream = stream.flatMap(p -> { Stream.Builder<BlockPos> b = Stream.builder(); m.modify(ctx, run.random, p, b); return b.build(); });
+		AbstractOreFeature cfg = cf;
+		boolean scattered = cf instanceof ScatteredOreFeature;
 		stream.forEach(p -> {
 			STATS[0]++;
 			if (scattered) placeScattered(run, cfg, p);
@@ -270,7 +270,7 @@ public final class SeedOreSim {
 	public static void clearCaches() { HEIGHTS.clear(); }
 
 	static int height(ClientLevel level, int x, int z) {
-		long key = ChunkPos.asLong(x >> 4, z >> 4);
+		long key = ChunkPos.pack(x >> 4, z >> 4);
 		int[] cols = HEIGHTS.get(key);
 		if (cols == null) {
 			LevelChunk c = level.getChunkSource().getChunk(x >> 4, z >> 4, false);
@@ -287,7 +287,7 @@ public final class SeedOreSim {
 						if (sections[i].hasOnlyAir()) continue;
 						for (int y = 15; y >= 0; y--) {
 							BlockState st = sections[i].getBlockState(cx, y, cz);
-							if (st.blocksMotion() || !st.getFluidState().isEmpty()) {
+							if (st.is(BlockTags.BLOCKS_MOTION_IN_HEIGHTMAP) || !st.getFluidState().isEmpty()) {
 								h = ((minSection + i) << 4) + y + 1;
 								break outer;
 							}
@@ -302,9 +302,9 @@ public final class SeedOreSim {
 	}
 
 	/** Port of ScatteredOreFeature.place. */
-	private static void placeScattered(Run run, OreConfiguration cfg, BlockPos origin) {
+	private static void placeScattered(Run run, AbstractOreFeature cfg, BlockPos origin) {
 		RandomSource random = run.random;
-		int count = random.nextInt(cfg.size + 1);
+		int count = random.nextInt(cfg.size() + 1);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int j = 0; j < count; j++) {
 			int spread = Math.min(j, 7);
@@ -313,9 +313,9 @@ public final class SeedOreSim {
 			int dz = Math.round((random.nextFloat() - random.nextFloat()) * spread);
 			pos.setWithOffset(origin, dx, dy, dz);
 			BlockState state = run.state(pos);
-			for (OreConfiguration.TargetBlockState target : cfg.targetStates) {
-				if (OreFeature.canPlaceOre(state, run::state, random, cfg, target, pos)) {
-					run.claimed.put(pos.immutable(), target.state);
+			for (BlockReplacement target : cfg.targetStates()) {
+				if (cfg.canPlaceOre(state, run::state, random, target, pos)) {
+					run.claimed.put(pos.immutable(), target.state());
 					break;
 				}
 			}
@@ -323,11 +323,11 @@ public final class SeedOreSim {
 	}
 
 	/** Port of OreFeature.place + doPlace. */
-	private static void placeVein(Run run, OreConfiguration cfg, BlockPos origin) {
+	private static void placeVein(Run run, AbstractOreFeature cfg, BlockPos origin) {
 		RandomSource random = run.random;
 		float f = random.nextFloat() * (float) Math.PI;
-		float g = cfg.size / 8.0F;
-		int i = Mth.ceil((cfg.size / 16.0F * 2.0F + 1.0F) / 2.0F);
+		float g = cfg.size() / 8.0F;
+		int i = Mth.ceil((cfg.size() / 16.0F * 2.0F + 1.0F) / 2.0F);
 		double x1 = origin.getX() + Math.sin(f) * g;
 		double x2 = origin.getX() - Math.sin(f) * g;
 		double z1 = origin.getZ() + Math.cos(f) * g;
@@ -351,11 +351,11 @@ public final class SeedOreSim {
 		STATS[1]++;
 	}
 
-	private static void doPlace(Run run, OreConfiguration cfg, double d, double e, double f, double g, double h, double i, int j, int k, int l, int m, int n) {
+	private static void doPlace(Run run, AbstractOreFeature cfg, double d, double e, double f, double g, double h, double i, int j, int k, int l, int m, int n) {
 		RandomSource random = run.random;
 		BitSet bitSet = new BitSet(m * n * m);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		int p = cfg.size;
+		int p = cfg.size();
 		double[] ds = new double[p * 4];
 		for (int q = 0; q < p; q++) {
 			float r = (float) q / p;
@@ -411,9 +411,9 @@ public final class SeedOreSim {
 							bitSet.set(ak);
 							pos.set(ae, ag, ai);
 							BlockState state = run.state(pos);
-							for (OreConfiguration.TargetBlockState target : cfg.targetStates) {
-								if (OreFeature.canPlaceOre(state, run::state, random, cfg, target, pos)) {
-									run.claimed.put(pos.immutable(), target.state);
+							for (BlockReplacement target : cfg.targetStates()) {
+								if (cfg.canPlaceOre(state, run::state, random, target, pos)) {
+									run.claimed.put(pos.immutable(), target.state());
 									break;
 								}
 							}

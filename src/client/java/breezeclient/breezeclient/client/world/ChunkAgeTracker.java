@@ -56,9 +56,9 @@ public final class ChunkAgeTracker {
 
 	public static void register() {
 		// both run inside the chunk packet handler, so they must not throw (see Guard)
-		ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> Guard.run("ChunkAge load", () -> current().onLoad(chunk.getPos().toLong(), tick)));
+		ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> Guard.run("ChunkAge load", () -> current().onLoad(chunk.getPos().pack(), tick)));
 		// keyed by the level that unloads: during a disconnect mc.level is already null and would file these under "none"
-		ClientChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> Guard.run("ChunkAge unload", () -> current(level).onUnload(chunk.getPos().toLong(), ChunkAgeTracker::hasLiquid)));
+		ClientChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> Guard.run("ChunkAge unload", () -> current(level).onUnload(chunk.getPos().pack(), ChunkAgeTracker::hasLiquid)));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (mc.level == null) return;
 			tick++;
@@ -94,7 +94,7 @@ public final class ChunkAgeTracker {
 
 	public static void onBlockUpdate(BlockPos pos, BlockState state) {
 		if (state.getFluidState().isEmpty() || state.getFluidState().isSource()) return;
-		current().onFluidFlow(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4), tick);
+		current().onFluidFlow(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4), tick);
 	}
 
 	public static ChunkAge.State state(int chunkX, int chunkZ) { return current().state(ChunkAge.key(chunkX, chunkZ)); }

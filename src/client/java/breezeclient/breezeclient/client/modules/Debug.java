@@ -61,7 +61,7 @@ public class Debug extends Module {
 			boolean error = e.kind() == DebugLog.Kind.ERROR;
 			if (chat.get()) {
 				String msg = e.message().length() > 220 ? e.message().substring(0, 220) + "..." : e.message();
-				mc.gui.getChat().addMessage(Component.literal((error ? "§c[Breez ERROR] " : "§e[Breez WARN] ") + "§7[" + e.source() + "] §f" + msg));
+				mc.gui.hud.getChat().addClientSystemMessage(Component.literal((error ? "§c[Breez ERROR] " : "§e[Breez WARN] ") + "§7[" + e.source() + "] §f" + msg));
 			}
 			if (toasts.get() && error) Toasts.show("Error in " + e.source(), e.message(), 0xFFFF5555);
 		});

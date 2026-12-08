@@ -49,7 +49,7 @@ public class CrystalMacro extends Module {
 		Minecraft mc = Minecraft.getInstance();
 		var p = mc.player;
 		var level = mc.level;
-		if (p == null || level == null || mc.gameMode == null || mc.screen != null) return;
+		if (p == null || level == null || mc.gameMode == null || mc.gui.screen() != null) return;
 		if (onlyWhileUse.get() && !mc.options.keyUse.isDown()) {
 			onObsidian = false; // a slot switch the macro owes you does not outlive the use key
 			return;
@@ -75,7 +75,7 @@ public class CrystalMacro extends Module {
 		// a crystal goes on top of obsidian whichever face is clicked; a new base only goes on a top face
 		if (bh.getDirection() != Direction.UP && !state.is(Blocks.OBSIDIAN) && !state.is(Blocks.BEDROCK)) return;
 		BlockPos above = base.above();
-		if (!level.isEmptyBlock(above) || !level.isEmptyBlock(above.above())) return;
+		if (!level.isEmptyBlock(above)) return; // like vanilla: the block above that only has to be free of entities (checked below)
 		boolean solidBase = state.is(Blocks.OBSIDIAN) || state.is(Blocks.BEDROCK);
 
 		if (!solidBase) {
@@ -92,7 +92,7 @@ public class CrystalMacro extends Module {
 			}
 			if (!level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new AABB(above)).isEmpty()) return;
 			mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, bh);
-			p.swing(InteractionHand.MAIN_HAND);
+			breezeclient.breezeclient.client.input.Swing.use(p, InteractionHand.MAIN_HAND);
 			cooldown = limiter.nextDelayTicks(placeDelay.get(), placeDelay.get() * 0.3, 1);
 			return;
 		}
@@ -110,7 +110,7 @@ public class CrystalMacro extends Module {
 		onObsidian = false;
 		if (!level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new AABB(above).expandTowards(0, 1, 0)).isEmpty()) return;
 		mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, bh);
-		p.swing(InteractionHand.MAIN_HAND);
+		breezeclient.breezeclient.client.input.Swing.use(p, InteractionHand.MAIN_HAND);
 		cooldown = limiter.nextDelayTicks(placeDelay.get(), placeDelay.get() * 0.3, 1);
 	}
 }

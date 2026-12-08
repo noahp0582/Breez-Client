@@ -12,6 +12,20 @@ public abstract class Widget {
 	/** A widget that just grew (an opened picker) asks its window to scroll it into view; the window clears this once done. */
 	public static Widget reveal;
 
+	/**
+	 * The button of a click as widgets count them: 0 left, 1 right, 2 middle, 3+ side buttons. The game now numbers them
+	 * the SDL way (1 left, 2 middle, 3 right).
+	 */
+	public static int button(net.minecraft.client.input.MouseButtonEvent e) {
+		int b = e.button();
+		return switch (b) {
+			case 1 -> 0;
+			case 2 -> 2;
+			case 3 -> 1;
+			default -> b - 1;
+		};
+	}
+
 	public static Widget focused() { return focus; }
 
 	public static void setFocus(Widget wd) { focus = wd; }

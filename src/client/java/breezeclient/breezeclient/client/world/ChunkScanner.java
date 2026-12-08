@@ -44,13 +44,13 @@ public final class ChunkScanner {
 		// these run inside the chunk packet handler, so they must not throw (see Guard)
 		ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> Guard.run("ChunkScanner load", () -> {
 			adopt(world); // the first chunk of a new level starts a fresh set; chunks that already arrived are not wiped later
-			long key = chunk.getPos().toLong();
+			long key = chunk.getPos().pack();
 			LOADED.add(key);
 			QUEUE.addFirst(key);
 		}));
 		ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> Guard.run("ChunkScanner unload", () -> {
 			if (world != lastLevel) return; // a discarded level unloading must not remove chunks of the new one
-			long key = chunk.getPos().toLong();
+			long key = chunk.getPos().pack();
 			LOADED.remove(key);
 			QUEUE.remove(key);
 			for (ScanTarget t : TARGETS) t.hits.remove(key);
@@ -146,9 +146,9 @@ public final class ChunkScanner {
 			for (int dx = -ring; dx <= ring; dx++) {
 				int step = Math.abs(dx) == ring ? 1 : Math.max(1, 2 * ring); // inside the ring only its two edge rows count
 				for (int dz = -ring; dz <= ring; dz += step) {
-					int cx = here.x + dx, cz = here.z + dz;
+					int cx = here.x() + dx, cz = here.z() + dz;
 					if (level.getChunkSource().getChunk(cx, cz, false) == null) continue;
-					long key = ChunkPos.asLong(cx, cz);
+					long key = ChunkPos.pack(cx, cz);
 					if (LOADED.add(key)) QUEUE.addLast(key);
 				}
 			}

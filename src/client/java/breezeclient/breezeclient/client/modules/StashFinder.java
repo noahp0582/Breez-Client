@@ -196,7 +196,7 @@ public class StashFinder extends Module {
 		results.clear();
 		for (var en : target.hitsByChunk().entrySet()) {
 			int cx = ChunkPos.getX(en.getKey()), cz = ChunkPos.getZ(en.getKey());
-			if (Math.max(Math.abs(cx - mine.x), Math.abs(cz - mine.z)) <= minDistance.asInt()) continue;
+			if (Math.max(Math.abs(cx - mine.x()), Math.abs(cz - mine.z())) <= minDistance.asInt()) continue;
 			List<BlockPos> natural = new ArrayList<>();
 			if (ignoreNatural.get()) {
 				for (BlockPos p : en.getValue()) if (level.getBlockState(p).is(Blocks.SPAWNER) && naturalSpawner(level, p)) natural.add(p);

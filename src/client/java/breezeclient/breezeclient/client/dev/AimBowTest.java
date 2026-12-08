@@ -77,7 +77,7 @@ public final class AimBowTest {
 		ticks++;
 		mc.options.pauseOnLostFocus = false;
 		if (ticks < 25) SelfTest.reviveAtStart(mc); // an earlier test may have left the player dead
-		if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
 		var p = mc.player;
 		var bow = (RenderModules.BowTrajectory) BreezClientClient.MODULES.get("BowTrajectory");
 		Module aim = BreezClientClient.MODULES.get("AimAssist");
@@ -167,6 +167,7 @@ public final class AimBowTest {
 				double after = angleToZombie(mc);
 				LOG.add(String.format("angle %.2f -> %.2f after 5 clicks over 3 s", angleIdle, after));
 				check(after < 10, "AimAssist pulls the view onto the zombie while you click attack");
+				check(zombie(mc).getBoundingBox().clip(p.getEyePosition(), p.getEyePosition().add(p.getLookAngle().scale(8))).isPresent(), "AimAssist puts the crosshair on the zombie's hitbox");
 			}
 			if (ticks == 580) finish(mc);
 		} catch (Exception e) {

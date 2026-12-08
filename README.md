@@ -2,7 +2,7 @@
 
  Made With Claude.
 
-A standalone Fabric client mod for Minecraft **1.21.11**: ESP, base-hunting tools, safety tooling, automation and macros.
+A standalone Fabric client mod for Minecraft **26.3**: ESP, base-hunting tools, safety tooling, automation and macros.
 It has its own module system, config, command prefix and click GUI. It does not depend on Meteor, Baritone or any other client.
 
 > [!WARNING]
@@ -10,7 +10,7 @@ It has its own module system, config, command prefix and click GUI. It does not 
 
 ## Build and run
 
-Needs **JDK 21**.
+Needs **JDK 25**.
 
 ```
 gradlew.bat build        # compiles, runs the unit tests, builds build/libs/breez-client-1.0.0.jar
@@ -18,7 +18,7 @@ gradlew.bat runClient    # development client
 gradlew.bat test         # pure-logic unit tests only
 ```
 
-Drop the jar from `build/libs` (not the `-sources` one) into `.minecraft/mods` together with Fabric API `0.141.6+1.21.11`.
+Drop the jar from `build/libs` (not the `-sources` one) into `.minecraft/mods` together with Fabric API `0.169.0+26.3`.
 
 ## Using it
 
@@ -87,7 +87,7 @@ modules as something that can get you banned.
 | Combat | NoHitDelay | Removes the 10-tick pause after swinging at nothing. |
 | Combat | CrystalOptimizer | An end crystal you hit disappears on your screen at once, so the next place and hit do not wait for the server. |
 | Combat | StaticHitBoxes | Your crosshair keeps seeing players at standing height while they sneak, crawl or swim. |
-| Combat | SpearSwap | Switches to a spear (1.21.11) when you attack, then back. |
+| Combat | SpearSwap | Switches to a spear when you attack, then back. |
 | Combat | AutoHitCrystal | Breaks any end crystal under the crosshair once in reach; never places. |
 | Movement | Sprint | Holds sprint while moving forward. |
 | Movement | ElytraGlide | Dive / climb pitch cycle that keeps speed and height without fireworks. |
@@ -215,7 +215,7 @@ and ESP, freecam and fullbright are only invisible because they are local. Treat
   window is not what it expects. Try it with a low *Max total spend* first, and adjust the button names in its settings if the
   server words them differently. AutoDig assumes the 3x3 slab lies across the face you hit.
 - Kill switch cannot see staff who are vanished by a plugin (they never reach your client).
-- Rendering was written against the 1.21.11 render pipeline; if a future Minecraft version changes it, `render/BreezRender.java` is the file to look at.
+- Rendering was written against the 26.3 render pipeline (submit nodes); if a future Minecraft version changes it, `render/BreezRender.java` is the file to look at.
 
 ## License
 

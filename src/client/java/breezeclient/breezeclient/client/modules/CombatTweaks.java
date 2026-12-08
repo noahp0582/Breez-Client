@@ -29,7 +29,7 @@ public final class CombatTweaks {
 		@Override
 		protected void onTick() {
 			Minecraft mc = Minecraft.getInstance();
-			if (mc.player == null || mc.screen != null) return; // vanilla parks the timer at 10000 while a screen is open
+			if (mc.player == null || mc.gui.screen() != null) return; // vanilla parks the timer at 10000 while a screen is open
 			mc.missTime = 0;
 		}
 	}
@@ -153,7 +153,7 @@ public final class CombatTweaks {
 		protected void onTick() {
 			Minecraft mc = Minecraft.getInstance();
 			LocalPlayer p = mc.player;
-			if (p == null || mc.gameMode == null || mc.screen != null) return;
+			if (p == null || mc.gameMode == null || mc.gui.screen() != null) return;
 			if (!(mc.hitResult instanceof EntityHitResult eh) || !(eh.getEntity() instanceof EndCrystal crystal)) {
 				wait = -1;
 				return;

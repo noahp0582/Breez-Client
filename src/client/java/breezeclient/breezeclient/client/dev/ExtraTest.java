@@ -47,7 +47,7 @@ public final class ExtraTest {
 	}
 
 	private static void shot(Minecraft mc) {
-		Screenshot.grab(FabricLoader.getInstance().getGameDir().toFile(), mc.getMainRenderTarget(), c -> {});
+		Screenshot.grab(FabricLoader.getInstance().getGameDir().toFile(), mc.gameRenderer.mainRenderTarget(), c -> {});
 	}
 
 	private static void set(String module, String setting, Object value) {
@@ -92,10 +92,10 @@ public final class ExtraTest {
 				else m.setEnabled(true);
 			}
 		}
-		if (ticks == 40) net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(344));
+		if (ticks == 40) net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD.getOrCreate(com.mojang.blaze3d.platform.InputConstants.KEY_RSHIFT));
 		if (ticks == 43) {
-			LOG.add("rightShiftOpensGui=" + (mc.screen instanceof breezeclient.breezeclient.client.gui.ModulesScreen));
-			mc.setScreen(null);
+			LOG.add("rightShiftOpensGui=" + (mc.gui.screen() instanceof breezeclient.breezeclient.client.gui.ModulesScreen));
+			mc.gui.setScreen(null);
 			boolean listed = false;
 			for (var k : mc.options.keyMappings) if (k.getName().equals("key.breez-client.open_gui")) listed = true;
 			LOG.add("keyListedInControls=" + listed);
@@ -127,8 +127,8 @@ public final class ExtraTest {
 		}
 		if (ticks == 160) {
 			for (var e : mc.level.entitiesForRendering()) {
-				if (e.getType() == EntityType.CHEST_MINECART) {
-					mc.gameMode.interact(mc.player, e, net.minecraft.world.InteractionHand.MAIN_HAND);
+				if (e.getType() == net.minecraft.world.entity.EntityTypes.CHEST_MINECART) {
+					mc.gameMode.interact(mc.player, e, new net.minecraft.world.phys.EntityHitResult(e), net.minecraft.world.InteractionHand.MAIN_HAND);
 					break;
 				}
 			}
@@ -140,10 +140,10 @@ public final class ExtraTest {
 					LOG.add("staffListSetting added herobrine -> profile says " + breezeclient.breezeclient.client.safety.StaffTracker.profile().isStaff("herobrine"));
 				}
 			}
-			mc.setScreen(new breezeclient.breezeclient.client.gui.ModuleScreen(BreezClientClient.MODULES.get("StaffList")));
+			mc.gui.setScreen(new breezeclient.breezeclient.client.gui.ModuleScreen(BreezClientClient.MODULES.get("StaffList")));
 		}
 		if (ticks == 214) shot(mc);
-		if (ticks == 218) mc.setScreen(null);
+		if (ticks == 218) mc.gui.setScreen(null);
 		if (ticks == 222) {
 			StringBuilder sb = new StringBuilder("actions per module:");
 			for (var mod : BreezClientClient.MODULES.all()) {
@@ -155,15 +155,15 @@ public final class ExtraTest {
 			for (var st : BreezClientClient.MODULES.get("NewChunks").settings()) {
 				if (st instanceof breezeclient.breezeclient.core.settings.ActionSetting a && a.name().equals("Show counts")) a.run();
 			}
-			mc.setScreen(new breezeclient.breezeclient.client.gui.ModuleScreen(BreezClientClient.MODULES.get("Baritone")));
+			mc.gui.setScreen(new breezeclient.breezeclient.client.gui.ModuleScreen(BreezClientClient.MODULES.get("Baritone")));
 		}
 		if (ticks == 232) shot(mc);
-		if (ticks == 234) mc.setScreen(new breezeclient.breezeclient.client.gui.ModuleScreen(BreezClientClient.MODULES.get("SchematicBuilder")));
+		if (ticks == 234) mc.gui.setScreen(new breezeclient.breezeclient.client.gui.ModuleScreen(BreezClientClient.MODULES.get("SchematicBuilder")));
 		if (ticks == 244) shot(mc);
-		if (ticks == 246) mc.setScreen(null);
+		if (ticks == 246) mc.gui.setScreen(null);
 		if (ticks == 250) {
 			breezeclient.breezeclient.client.gui.Controls.ListEditor.devOpen = true;
-			mc.setScreen(new breezeclient.breezeclient.client.gui.ModuleScreen(BreezClientClient.MODULES.get("BlockESP")));
+			mc.gui.setScreen(new breezeclient.breezeclient.client.gui.ModuleScreen(BreezClientClient.MODULES.get("BlockESP")));
 		}
 		if (ticks == 256) {
 			var ed = breezeclient.breezeclient.client.gui.Controls.ListEditor.last;
@@ -190,7 +190,7 @@ public final class ExtraTest {
 		}
 		if (ticks == 268) {
 			breezeclient.breezeclient.client.gui.Controls.ListEditor.devOpen = false;
-			mc.setScreen(null);
+			mc.gui.setScreen(null);
 		}
 		if (ticks == 200) {
 			LOG.add("chestLooter(minecart menu) netherite=" + count(mc, net.minecraft.world.item.Items.NETHERITE_INGOT) + " (expect still 5: refused)");
@@ -317,7 +317,7 @@ public final class ExtraTest {
 		set("AutoLog", "Totem pops", 1.0);
 		set("AutoLog", "In lava", false);
 		BreezClientClient.MODULES.get("AutoLog").setEnabled(true);
-		mc.gameRenderer.displayItemActivation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING));
+		mc.player.displayItemActivation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING));
 	}
 
 	private static void susReport(String mode) {
@@ -340,7 +340,7 @@ public final class ExtraTest {
 
 	private static void check(Minecraft mc) {
 		var gr = mc.gameRenderer;
-		LOG.add("postEffect=" + gr.currentPostEffect());
+		LOG.add("postEffect=" + gr.getRequestedPostEffects());
 		var glint = mc.getTextureManager().getTexture(Identifier.withDefaultNamespace("textures/misc/enchanted_glint_item.png"));
 		LOG.add("glintTexture=" + glint.getClass().getSimpleName() + " dynamic=" + (glint instanceof DynamicTexture));
 		var skin = mc.player.getSkin();
@@ -351,7 +351,7 @@ public final class ExtraTest {
 		set("ArmorTrimHider", "Mode", breezeclient.breezeclient.client.modules.ArmorTrimHider.Mode.RANDOMIZE);
 		LOG.add("trimFiltered(RANDOM)=" + ArmorTrimHider.filter(chest).get(DataComponents.TRIM));
 		for (var e : mc.level.entitiesForRendering()) {
-			if (e.getType() == EntityType.ZOMBIE) LOG.add("zombie pickRadius=" + e.getPickRadius() + " extra=" + HitBox.pickRadius(e));
+			if (e.getType() == net.minecraft.world.entity.EntityTypes.ZOMBIE) LOG.add("zombie pickRadius=" + e.getPickRadius() + " extra=" + HitBox.pickRadius(e));
 		}
 		LOG.add("handTransform=" + java.util.Arrays.toString(Animations.handTransform()));
 		LOG.add("moduleCrashes=" + ModuleManager.crashCount());

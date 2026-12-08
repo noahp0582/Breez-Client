@@ -35,7 +35,7 @@ public final class CoverageTracker {
 
 	public static void register() {
 		// runs inside the chunk packet handler, so it must not throw (see Guard)
-		ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> Guard.run("Coverage load", () -> current().add(chunk.getPos().toLong())));
+		ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> Guard.run("Coverage load", () -> current().add(chunk.getPos().pack())));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (mc.level != null && ++sinceSave > SAVE_EVERY_TICKS) saveAll();
 		});
@@ -55,7 +55,7 @@ public final class CoverageTracker {
 		return BY_WORLD.computeIfAbsent(worldKey(), k -> read(dir().resolve(k + ".bin")));
 	}
 
-	public static boolean seen(int chunkX, int chunkZ) { return current().contains(ChunkPos.asLong(chunkX, chunkZ)); }
+	public static boolean seen(int chunkX, int chunkZ) { return current().contains(ChunkPos.pack(chunkX, chunkZ)); }
 
 	public static int count() { return current().size(); }
 

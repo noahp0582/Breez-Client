@@ -44,10 +44,10 @@ public final class DigTest {
 		ticks++;
 		mc.options.pauseOnLostFocus = false;
 		if (ticks < 25) SelfTest.reviveAtStart(mc); // an earlier test may have left the player dead
-		if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-		if (mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen) { // an earlier survival test can leave the player dead
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen) { // an earlier survival test can leave the player dead
 			mc.player.respawn();
-			mc.setScreen(null);
+			mc.gui.setScreen(null);
 			if (startedAt < 0) ticks = 0; // set the scene again from the top once we are back
 			return;
 		}

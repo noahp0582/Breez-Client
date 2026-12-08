@@ -193,7 +193,7 @@ public final class Baritone {
 
 	private static void markVisited(LocalPlayer p) {
 		var cp = p.chunkPosition();
-		for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) VISITED.add(ChunkAge.key(cp.x + dx, cp.z + dz));
+		for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) VISITED.add(ChunkAge.key(cp.x() + dx, cp.z() + dz));
 	}
 
 	private static Pos feet(LocalPlayer p) { return new Pos(p.getBlockX(), p.blockPosition().getY(), p.getBlockZ()); }
@@ -360,7 +360,7 @@ public final class Baritone {
 		for (int a = 0; a < 16; a++) {
 			double ang = Math.toRadians(a * 22.5);
 			for (int dist : new int[] {5, 8}) {
-				int cx = cp.x + (int) Math.round(Math.cos(ang) * dist), cz = cp.z + (int) Math.round(Math.sin(ang) * dist);
+				int cx = cp.x() + (int) Math.round(Math.cos(ang) * dist), cz = cp.z() + (int) Math.round(Math.sin(ang) * dist);
 				int unknown = 0;
 				for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
 					long k = ChunkAge.key(cx + dx, cz + dz);

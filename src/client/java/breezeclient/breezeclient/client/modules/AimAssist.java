@@ -17,13 +17,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Nudges your aim toward the target nearest your crosshair. It adds a small correction (a fraction of the angle left,
- * capped, faded out near the crosshair) on top of what your mouse does, so you stay in control and it never snaps.
- * The target is picked each tick; the camera moves every rendered frame so the pull is smooth at any frame rate.
+ * Pulls your aim toward the target nearest your crosshair. It aims at the point of the target's hitbox closest to where
+ * you already look (not a fixed spot on its body), so once the crosshair is on the target it only follows it, and a
+ * strafing target is tracked by leading it a little. The correction is added on top of your own mouse movement every
+ * rendered frame, so it is smooth at any frame rate and you stay in control.
  */
 public class AimAssist extends Module {
 	private final NumberSetting range = add(new NumberSetting("Range", 4.5, 2, 8), "Targeting", "Maximum distance to a target.");
@@ -33,22 +34,25 @@ public class AimAssist extends Module {
 	private final BoolSetting ignoreStaff = add(new BoolSetting("Ignore listed staff", true), "Targeting", "Never aim at players on the staff list.");
 	private final BoolSetting ignoreFriends = add(new BoolSetting("Ignore friends", true), "Targeting", "Never aim at players on your friends list.");
 	private final BoolSetting needLos = add(new BoolSetting("Require line of sight", true), "Targeting", "Do not aim through walls.");
-	private final NumberSetting smoothing = add(new NumberSetting("Smoothing (% of angle per tick)", 14, 2, 60), "Feel",
-		"How much of the remaining angle is corrected each tick. Lower is gentler.");
-	private final NumberSetting maxSpeed = add(new NumberSetting("Max speed (degrees/tick)", 2.5, 0.5, 12), "Feel", "Hard cap on one tick's correction.");
-	private final NumberSetting deadZone = add(new NumberSetting("Dead zone (degrees)", 1.2, 0, 6), "Feel",
-		"No assist this close to the target, so it never fights you for the last bit.");
-	private final NumberSetting vertical = add(new NumberSetting("Vertical assist (%)", 40, 0, 100), "Feel", "Strength of the up/down correction; vertical pulls feel worse than sideways.");
-	private final BoolSetting onlyAttacking = add(new BoolSetting("Only while attacking", true), "Feel",
+	private final NumberSetting smoothing = add(new NumberSetting("Strength (% of angle per tick)", 30, 2, 80), "Feel",
+		"How much of the remaining angle is corrected each tick. Higher pulls harder.");
+	private final NumberSetting maxSpeed = add(new NumberSetting("Max speed (degrees/tick)", 7, 0.5, 25), "Feel", "Hard cap on one tick's correction.");
+	private final NumberSetting deadZone = add(new NumberSetting("Dead zone (degrees)", 0.3, 0, 6), "Feel",
+		"No assist this close to the aim point, so it never fights you for the last bit.");
+	private final NumberSetting vertical = add(new NumberSetting("Vertical assist (%)", 70, 0, 100), "Feel", "Strength of the up/down correction.");
+	private final NumberSetting lead = add(new NumberSetting("Prediction (ticks)", 1, 0, 4), "Feel",
+		"Aims this far ahead of a moving target, so strafing targets stay under the crosshair. 0 = aim where it is drawn.");
+	private final NumberSetting shrink = add(new NumberSetting("Hitbox margin (%)", 20, 0, 45), "Feel",
+		"Keeps the aim point this far inside the hitbox edge, so a small move of the target does not slip off it.");
+	private final BoolSetting onlyAttacking = add(new BoolSetting("Only while attacking", true), "Activation",
 		"Assist only while you are clicking or holding attack (it stays on for a moment after each click).");
-	private final BoolSetting onlyMoving = add(new BoolSetting("Only while I move the mouse", false), "Feel", "Assist only while you are turning the camera yourself.");
-	private final BoolSetting weaponOnly = add(new BoolSetting("Only with a weapon", true), "Feel", "Assist only while holding a sword, axe, mace or trident.");
-	private final BoolSetting aimChest = add(new BoolSetting("Aim at chest", true), "Feel", "Aim at the chest instead of the eyes.");
+	private final NumberSetting attackGrace = add(new NumberSetting("Stay active after a click (s)", 1.0, 0.2, 3), "Activation",
+		"How long \"Only while attacking\" keeps assisting after your last click.");
+	private final BoolSetting onlyMoving = add(new BoolSetting("Only while I move the mouse", false), "Activation", "Assist only while you are turning the camera yourself.");
+	private final BoolSetting weaponOnly = add(new BoolSetting("Only with a weapon", true), "Activation", "Assist only while holding a sword, axe, mace, spear or trident.");
 
 	/** How long after your own mouse movement "Only while I move the mouse" keeps assisting. */
 	private static final long USER_TURN_GRACE_NANOS = 150_000_000L;
-	/** How long after an attack click "Only while attacking" keeps assisting; 1.9+ combat is one click per swing, not a held button. */
-	private static final long ATTACK_GRACE_NANOS = 700_000_000L;
 	/** Longest frame we act on, in ticks; a hitch should not turn into one big jump. */
 	private static final double MAX_FRAME_TICKS = 2.0;
 	private static AimAssist instance;
@@ -79,7 +83,7 @@ public class AimAssist extends Module {
 	}
 
 	private static boolean weapon(ItemStack s) {
-		return s.is(ItemTags.SWORDS) || s.is(ItemTags.AXES) || s.is(Items.MACE) || s.is(Items.TRIDENT);
+		return s.is(ItemTags.SWORDS) || s.is(ItemTags.AXES) || s.is(ItemTags.SPEARS) || s.is(Items.MACE) || s.is(Items.TRIDENT);
 	}
 
 	private boolean eligible(LocalPlayer p, Entity e) {
@@ -97,14 +101,33 @@ public class AimAssist extends Module {
 
 	/** Assist only applies when this holds; checked on ticks (to pick a target) and on frames (to turn). */
 	private boolean gatesOpen(Minecraft mc, LocalPlayer p) {
-		if (p == null || mc.level == null || mc.screen != null || mc.isPaused() || mc.getCameraEntity() != p) return false;
+		if (p == null || mc.level == null || mc.gui.screen() != null || mc.isPaused() || mc.getCameraEntity() != p) return false;
 		if (onlyAttacking.get()) {
 			long now = System.nanoTime();
 			if (mc.options.keyAttack.isDown()) lastAttack = now;
-			else if (now - lastAttack > ATTACK_GRACE_NANOS) return false;
+			else if (now - lastAttack > (long) (attackGrace.get() * 1e9)) return false;
 		}
 		return !weaponOnly.get() || weapon(p.getMainHandItem());
 	}
+
+	/** The hitbox to aim into: drawn position plus a little lead, pulled in from the edges. */
+	private AABB aimBox(LivingEntity t, float pt) {
+		Vec3 drawn = t.getPosition(pt);
+		Vec3 motion = new Vec3(t.getX() - t.xo, t.getY() - t.yo, t.getZ() - t.zo);
+		Vec3 at = drawn.add(motion.scale(lead.get()));
+		AABB box = t.getBoundingBox().move(at.subtract(t.position()));
+		double m = shrink.get() / 100.0;
+		return box.deflate(box.getXsize() * m, box.getYsize() * m, box.getZsize() * m);
+	}
+
+	/** The point of the box closest to the line of sight: where the crosshair would land with the least turning. */
+	static Vec3 closestPoint(Vec3 eye, Vec3 look, AABB box) {
+		double dist = Math.max(0.5, eye.distanceTo(box.getCenter()));
+		Vec3 onRay = eye.add(look.scale(dist));
+		return new Vec3(clamp(onRay.x, box.minX, box.maxX), clamp(onRay.y, box.minY, box.maxY), clamp(onRay.z, box.minZ, box.maxZ));
+	}
+
+	private static double clamp(double v, double lo, double hi) { return Math.max(lo, Math.min(hi, v)); }
 
 	/** Target selection runs twenty times a second; the camera itself moves in {@link #frame()}. */
 	@Override
@@ -115,18 +138,21 @@ public class AimAssist extends Module {
 			reset();
 			return;
 		}
+		Vec3 eye = p.getEyePosition();
+		Vec3 look = p.getLookAngle();
 
 		// keep the current target while it stays reasonable, so the assist does not flip between two players
 		if (current != null) {
 			boolean ok = eligible(p, current) && current.distanceTo(p) <= range.get() * 1.15
-				&& CombatUtil.angleTo(p, CombatUtil.aimPoint(current)) <= fov.get() * 1.3 && (!needLos.get() || p.hasLineOfSight(current));
+				&& CombatUtil.angleTo(p, closestPoint(eye, look, current.getBoundingBox())) <= fov.get() * 1.3
+				&& (!needLos.get() || p.hasLineOfSight(current));
 			if (!ok) current = null;
 		}
 		if (current == null) {
 			double bestAngle = fov.get();
 			for (Entity e : mc.level.entitiesForRendering()) {
 				if (!eligible(p, e) || e.distanceTo(p) > range.get() || (needLos.get() && !p.hasLineOfSight(e))) continue;
-				double a = CombatUtil.angleTo(p, CombatUtil.aimPoint((LivingEntity) e));
+				double a = CombatUtil.angleTo(p, closestPoint(eye, look, e.getBoundingBox()));
 				if (a < bestAngle) {
 					bestAngle = a;
 					current = (LivingEntity) e;
@@ -169,21 +195,17 @@ public class AimAssist extends Module {
 		}
 		if (t == null || dtTicks <= 0) return;
 		if (onlyMoving.get() && now - lastUserTurn > USER_TURN_GRACE_NANOS) return;
-		// already on target: leave the camera alone
-		if (mc.hitResult instanceof EntityHitResult eh && eh.getEntity() == t) return;
 
-		// aim where the target is drawn this frame, not where it was on the last tick
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		Vec3 pos = t.getPosition(pt);
-		double h = aimChest.get() ? t.getBbHeight() * 0.65 : t.getEyeHeight();
-		Rotation want = RotationController.rotationTo(p.getEyePosition(pt), pos.add(0, h, 0));
+		Vec3 eye = p.getEyePosition(pt);
+		Vec3 aim = closestPoint(eye, p.getViewVector(pt), aimBox(t, pt));
+		Rotation want = RotationController.rotationTo(eye, aim);
 
 		AimAssistMath.Delta d = AimAssistMath.frameStep(p.getYRot(), p.getXRot(), want.yaw(), want.pitch(), smoothing.get() / 100.0,
 			maxSpeed.asFloat(), dtTicks, deadZone.asFloat(), vertical.asFloat() / 100f, Rotations.quantum(mc.options.sensitivity().get()),
 			yawCarry, pitchCarry);
 		if (d.isZero()) return;
-		p.setYRot(p.getYRot() + d.yaw());
-		p.setXRot(Math.max(-90f, Math.min(90f, p.getXRot() + d.pitch())));
+		RotationController.turnBy(p, d.yaw(), d.pitch());
 		expectedYaw = p.getYRot();
 		expectedPitch = p.getXRot();
 	}

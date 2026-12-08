@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -90,11 +90,11 @@ public class NameTags extends Module {
 		return new float[] {(float) ((nx + 1) * 0.5 * sw), (float) ((ny + 1) * 0.5 * sh)};
 	}
 
-	private void draw(GuiGraphics g) {
+	private void draw(GuiGraphicsExtractor g) {
 		drawnPlayers.clear();
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.level == null || mc.player == null || mc.options.hideGui || mc.screen != null) return;
-		Camera cam = mc.gameRenderer.getMainCamera();
+		if (mc.level == null || mc.player == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
+		Camera cam = mc.gameRenderer.mainCamera();
 		int sw = g.guiWidth(), sh = g.guiHeight();
 		double aspect = sw / (double) sh;
 		Vec3 eye = cam.position();
@@ -139,19 +139,19 @@ public class NameTags extends Module {
 		}
 	}
 
-	private void panel(GuiGraphics g, int x, int y, int w, int h) {
+	private void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		if (background.get()) g.fill(x, y, x + w, y + h, 0x90000000);
 	}
 
-	private void drawItem(GuiGraphics g, Font font, ItemEntity ie) {
+	private void drawItem(GuiGraphicsExtractor g, Font font, ItemEntity ie) {
 		ItemStack s = ie.getItem();
 		String text = s.getHoverName().getString() + (s.getCount() > 1 ? " x" + s.getCount() : "");
 		int w = font.width(text);
 		panel(g, -w / 2 - 2, -11, w + 4, 11);
-		g.drawString(font, text, -w / 2, -9, itemColor.get() | 0xFF000000, false);
+		g.text(font, text, -w / 2, -9, itemColor.get() | 0xFF000000, false);
 	}
 
-	private void drawPlayer(GuiGraphics g, Font font, Player p, double dist) {
+	private void drawPlayer(GuiGraphicsExtractor g, Font font, Player p, double dist) {
 		String name = StaffTracker.nameOf(p);
 		boolean staff = StaffTracker.profile().isStaff(name);
 		float hp = p.getHealth() + p.getAbsorptionAmount();
@@ -163,7 +163,7 @@ public class NameTags extends Module {
 		int h = healthBar.get() ? 14 : 11;
 		panel(g, -w / 2 - 2, -h, w + 4, h);
 		int nameColor = (staff ? staffColor.get() : Friends.is(name) ? Friends.COLOR : playerColor.get()) | 0xFF000000;
-		g.drawString(font, text, -w / 2, -h + 2, nameColor, false);
+		g.text(font, text, -w / 2, -h + 2, nameColor, false);
 		if (healthBar.get()) {
 			float frac = Math.max(0f, Math.min(1f, hp / Math.max(1f, p.getMaxHealth())));
 			int bw = w + 4;
@@ -188,7 +188,7 @@ public class NameTags extends Module {
 				pose.pushMatrix();
 				pose.translate(x, -h - 17);
 				pose.scale(0.9f, 0.9f);
-				g.renderItem(s, 0, 0);
+				g.item(s, 0, 0);
 				pose.popMatrix();
 				x += 18;
 			}

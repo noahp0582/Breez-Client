@@ -71,7 +71,7 @@ public class ModuleScreen extends BreezScreen {
 		win.content.add(new Controls.Button("Reset all settings", () -> {
 			for (Setting<?> s : module.settings()) s.reset();
 		}));
-		win.content.add(new Controls.Button("Back to modules", () -> Minecraft.getInstance().setScreen(new ModulesScreen())));
+		win.content.add(new Controls.Button("Back to modules", () -> Minecraft.getInstance().gui.setScreen(new ModulesScreen())));
 		windows.add(win);
 	}
 
@@ -129,15 +129,15 @@ public class ModuleScreen extends BreezScreen {
 
 	@Override
 	public void onClose() {
-		Minecraft.getInstance().setScreen(new ModulesScreen());
+		Minecraft.getInstance().gui.setScreen(new ModulesScreen());
 	}
 
 	@Override
 	public boolean keyPressed(net.minecraft.client.input.KeyEvent e) {
 		Widget f = Widget.focused();
-		if (f == null && e.key() == 256) {
+		if (f == null && e.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE) {
 			GuiState.save();
-			Minecraft.getInstance().setScreen(new ModulesScreen());
+			Minecraft.getInstance().gui.setScreen(new ModulesScreen());
 			return true;
 		}
 		return super.keyPressed(e);

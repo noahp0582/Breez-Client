@@ -59,7 +59,7 @@ public class CreamyKeys extends Module {
 
 	public static void onKey(int action, int key) {
 		CreamyKeys m = instance;
-		if (m == null || !m.enabled() || !m.keyboard.get() || action == 2 || key < 0) return;
+		if (m == null || !m.enabled() || !m.keyboard.get() || action == com.mojang.blaze3d.platform.InputConstants.REPEAT || key < 0) return;
 		if (action == 0 && !m.release.get()) return;
 		if (!m.allowed()) return;
 		m.play(m.keyPack.get(), action == 0 ? 0.45 : 1.0);
@@ -79,7 +79,7 @@ public class CreamyKeys extends Module {
 	}
 
 	private boolean allowed() {
-		return !inGameOnly.get() || Minecraft.getInstance().screen == null;
+		return !inGameOnly.get() || Minecraft.getInstance().gui.screen() == null;
 	}
 
 	private void play(Pack pack, double loudness) {

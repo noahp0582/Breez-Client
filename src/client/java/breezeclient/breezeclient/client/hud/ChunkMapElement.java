@@ -30,7 +30,7 @@ public final class ChunkMapElement implements HudElements.Element {
 		if (!on && !preview) return new int[] {0, 0};
 		g.rect(x - 1, y - 1, size + 2, size + 2, 0xAA000000);
 		var mc = Minecraft.getInstance();
-		int pcx = mc.player == null ? 0 : mc.player.chunkPosition().x, pcz = mc.player == null ? 0 : mc.player.chunkPosition().z;
+		int pcx = mc.player == null ? 0 : mc.player.chunkPosition().x(), pcz = mc.player == null ? 0 : mc.player.chunkPosition().z();
 		for (int dx = -RADIUS; dx <= RADIUS; dx++) {
 			for (int dz = -RADIUS; dz <= RADIUS; dz++) {
 				ChunkAge.State s = mc.player == null ? ChunkAge.State.UNKNOWN : ChunkAgeTracker.state(pcx + dx, pcz + dz);

@@ -21,7 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -72,7 +72,7 @@ public final class UtilityModules {
 		protected void onTick() {
 			Minecraft mc = Minecraft.getInstance();
 			LocalPlayer p = mc.player;
-			if (p == null || mc.level == null || mc.screen != null) {
+			if (p == null || mc.level == null || mc.gui.screen() != null) {
 				release();
 				return;
 			}
@@ -110,7 +110,7 @@ public final class UtilityModules {
 			Minecraft mc = Minecraft.getInstance();
 			LocalPlayer p = mc.player;
 			if (p == null || mc.level == null) return;
-			boolean mining = mc.screen == null && mc.options.keyAttack.isDown() && mc.hitResult instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK;
+			boolean mining = mc.gui.screen() == null && mc.options.keyAttack.isDown() && mc.hitResult instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK;
 			if (!mining) {
 				if (back >= 0 && restore.get() && p.getInventory().getSelectedSlot() == ours) p.getInventory().setSelectedSlot(back);
 				back = -1;
@@ -249,7 +249,7 @@ public final class UtilityModules {
 				setEnabled(false);
 				return;
 			}
-			if (mc.screen != null || wait-- > 0) return;
+			if (mc.gui.screen() != null || wait-- > 0) return;
 			int slot = next(p);
 			if (slot < 0) {
 				Toasts.show("ItemDropper", "Done: dropped " + dropped + " stack" + (dropped == 1 ? "" : "s"));
@@ -261,7 +261,7 @@ public final class UtilityModules {
 			if (t != null && t[0] == have) t[1]++;
 			else tries.put(slot, new int[] {have, 1});
 			// THROW: button 0 drops one item, button 1 the whole stack
-			mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, slot, wholeStacks.get() ? 1 : 0, ClickType.THROW, p);
+			mc.gameMode.handleContainerInput(p.inventoryMenu.containerId, slot, wholeStacks.get() ? 1 : 0, ContainerInput.THROW, p);
 			dropped++;
 			wait = limiter.nextDelayTicks(delay.get(), delay.get() * 0.3, 1);
 		}
@@ -330,7 +330,7 @@ public final class UtilityModules {
 		protected void onTick() {
 			Minecraft mc = Minecraft.getInstance();
 			LocalPlayer p = mc.player;
-			if (p == null || mc.level == null || mc.gameMode == null || mc.screen != null) return;
+			if (p == null || mc.level == null || mc.gameMode == null || mc.gui.screen() != null) return;
 			BlockPos feet = p.blockPosition();
 			if (!isBoxed(mc, feet)) {
 				stopDigging(mc);
@@ -351,7 +351,7 @@ public final class UtilityModules {
 			Vec3 c = Vec3.atCenterOf(digging);
 			RotationController.aimAtPoint(c, 14f);
 			Direction face = Direction.getApproximateNearest(c.x - p.getX(), c.y - p.getEyeY(), c.z - p.getZ()).getOpposite();
-			if (mc.gameMode.continueDestroyBlock(digging, face)) p.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+			breezeclient.breezeclient.client.input.Swing.dig(mc, p, digging, face);
 		}
 
 		/** The adjacent breakable block (sides at head height, feet level sides, or above) with the lowest hardness. */

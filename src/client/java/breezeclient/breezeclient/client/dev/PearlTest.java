@@ -66,7 +66,7 @@ public final class PearlTest {
 		ticks++;
 		mc.options.pauseOnLostFocus = false;
 		if (ticks < 25) SelfTest.reviveAtStart(mc); // an earlier test may have left the player dead
-		if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
 		try {
 			if (ticks == 10) {
 				design();

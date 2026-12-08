@@ -2,7 +2,7 @@ package breezeclient.breezeclient.client.gui;
 
 import breezeclient.breezeclient.client.BreezClientClient;
 import breezeclient.breezeclient.core.gui.GuiTheme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -29,7 +29,7 @@ public abstract class BreezScreen extends Screen {
 	protected BreezScreen(String tab) {
 		super(Component.literal("Breez Client"));
 		this.tab = tab;
-		if (!(net.minecraft.client.Minecraft.getInstance().screen instanceof BreezScreen)) openedAt = System.currentTimeMillis();
+		if (!(net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof BreezScreen)) openedAt = System.currentTimeMillis();
 	}
 
 	protected GuiTheme theme() { return GuiState.THEME; }
@@ -59,7 +59,7 @@ public abstract class BreezScreen extends Screen {
 	public boolean isPauseScreen() { return false; }
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		if (!theme().dimBackground.get()) return;
 		int a = (int) (opening() * 0x70), b = (int) (opening() * 0xA8);
 		g.fillGradient(0, 0, width, height, a << 24, b << 24);
@@ -75,12 +75,12 @@ public abstract class BreezScreen extends Screen {
 	protected int mouseX(double x) { return (int) Math.floor(x / scale()); }
 
 	@Override
-	public void render(GuiGraphics graphics, int rawX, int rawY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int rawX, int rawY, float delta) {
 		if (!built) return;
 		double s = scale();
 		int newVw = (int) (width / s), newVh = (int) (height / s);
 		if (newVw != vw || newVh != vh) init();
-		renderBackground(graphics, rawX, rawY, delta);
+		extractBackground(graphics, rawX, rawY, delta);
 		int mx = (int) (rawX / s), my = (int) (rawY / s);
 		graphics.pose().pushMatrix();
 		graphics.pose().scale((float) s, (float) s);
@@ -187,7 +187,7 @@ public abstract class BreezScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
 		double s = scale();
 		int mx = (int) (e.x() / s), my = (int) (e.y() / s);
-		int button = e.button();
+		int button = Widget.button(e);
 		Widget f = Widget.focused();
 		if (f != null && !f.hit(mx, my)) Widget.clearFocus();
 		if (my < TAB_H && button == 0) {

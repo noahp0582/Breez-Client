@@ -83,7 +83,7 @@ public class Freecam extends Module {
 		double f = (o.keyUp.isDown() ? 1 : 0) - (o.keyDown.isDown() ? 1 : 0);
 		double s = (o.keyLeft.isDown() ? 1 : 0) - (o.keyRight.isDown() ? 1 : 0);
 		double v = (o.keyJump.isDown() ? 1 : 0) - (o.keyShift.isDown() ? 1 : 0);
-		if (mc.screen != null) f = s = v = 0;
+		if (mc.gui.screen() != null) f = s = v = 0;
 
 		cam.xo = cam.getX();
 		cam.yo = cam.getY();

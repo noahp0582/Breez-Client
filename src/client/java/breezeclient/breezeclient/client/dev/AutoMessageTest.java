@@ -95,7 +95,7 @@ public final class AutoMessageTest {
 		ticks++;
 		mc.options.pauseOnLostFocus = false;
 		if (ticks < 25) SelfTest.reviveAtStart(mc); // an earlier test may have left the player dead
-		if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
 		var p = mc.player;
 		Module am = BreezClientClient.MODULES.get("AutoMessage");
 		try {
@@ -158,7 +158,7 @@ public final class AutoMessageTest {
 				deathMs = System.currentTimeMillis();
 				cmd(mc, "kill @a");
 			}
-			if (ticks == 290) LOG.add("death screen up: " + (mc.screen instanceof DeathScreen));
+			if (ticks == 290) LOG.add("death screen up: " + (mc.gui.screen() instanceof DeathScreen));
 			if (ticks == 360) {
 				var got = arrivals("rip", deathAt);
 				LOG.add("chat so far: " + CHAT);
@@ -167,7 +167,7 @@ public final class AutoMessageTest {
 				check(ms >= 1900 && ms <= 2900, "it came after the 2 s delay (" + ms + " ms)");
 				check(CHAT.stream().noneMatch(s -> s.contains("{")), "no {placeholder} was left in any message");
 				p.respawn();
-				mc.setScreen(null);
+				mc.gui.setScreen(null);
 				LOG.add("kills/deaths shown in the module list: " + am.info());
 			}
 			if (ticks == 380) finish(mc);

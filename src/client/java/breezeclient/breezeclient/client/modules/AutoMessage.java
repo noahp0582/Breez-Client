@@ -152,7 +152,7 @@ public class AutoMessage extends Module {
 			if (onDeath.get()) schedule(deathMessage.get(), now); // {killer} is filled in when it is sent: the death screen may not be up yet
 		}
 		wasDead = dead;
-		if (killer == null && mc.screen instanceof DeathScreen) killer = killer(mc);
+		if (killer == null && mc.gui.screen() instanceof DeathScreen) killer = killer(mc);
 
 		Pending next = queue.peek();
 		if (next == null || now < next.due()) return;
@@ -164,7 +164,7 @@ public class AutoMessage extends Module {
 
 	/** The online player named in the death screen's message, or "" when no player killed you. */
 	private static String killer(Minecraft mc) {
-		if (!(mc.screen instanceof DeathScreen ds) || mc.getConnection() == null) return "";
+		if (!(mc.gui.screen() instanceof DeathScreen ds) || mc.getConnection() == null) return "";
 		var cause = ((DeathScreenAccessor) ds).breez$causeOfDeath();
 		if (cause == null) return "";
 		String text = cause.getString(), self = mc.player.getName().getString(), best = "";

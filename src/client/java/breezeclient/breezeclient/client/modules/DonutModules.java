@@ -23,7 +23,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -53,7 +53,7 @@ public final class DonutModules {
 
 	/** The open container screen (not your own inventory), or null. */
 	private static AbstractContainerScreen<?> containerScreen(Minecraft mc) {
-		if (mc.player != null && mc.screen instanceof AbstractContainerScreen<?> cs && cs.getMenu() != mc.player.inventoryMenu) return cs;
+		if (mc.player != null && mc.gui.screen() instanceof AbstractContainerScreen<?> cs && cs.getMenu() != mc.player.inventoryMenu) return cs;
 		return null;
 	}
 
@@ -140,7 +140,7 @@ public final class DonutModules {
 			var cs = containerScreen(mc);
 			switch (state) {
 				case IDLE -> {
-					if (mc.screen != null || --timer > 0) return;
+					if (mc.gui.screen() != null || --timer > 0) return;
 					String c = command.get().trim();
 					if (c.isEmpty()) return;
 					if (c.startsWith("/")) mc.getConnection().sendCommand(c.substring(1));
@@ -172,7 +172,7 @@ public final class DonutModules {
 						if (!hotbar.get() && idx < 9) continue; // inventory container slots 0-8 are the hotbar
 						if (idx >= 36) continue; // armor and offhand
 						if (stuck(tries, s.index, s.getItem().getCount())) continue; // refused or the window is full
-						mc.gameMode.handleInventoryMouseClick(menu.containerId, s.index, 0, ClickType.QUICK_MOVE, p);
+						mc.gameMode.handleContainerInput(menu.containerId, s.index, 0, ContainerInput.QUICK_MOVE, p);
 						sold++;
 						wait = limiter.nextDelayTicks(clickDelay.get(), clickDelay.get() * 0.3, 1);
 						return;
@@ -192,7 +192,7 @@ public final class DonutModules {
 						for (Slot s : cs.getMenu().slots) {
 							if (isPlayerSlot(p, s) || s.getItem().isEmpty()) continue;
 							if (nameOf(s.getItem()).contains(want)) {
-								mc.gameMode.handleInventoryMouseClick(cs.getMenu().containerId, s.index, 0, ClickType.PICKUP, p);
+								mc.gameMode.handleContainerInput(cs.getMenu().containerId, s.index, 0, ContainerInput.PICKUP, p);
 								break;
 							}
 						}
@@ -202,7 +202,7 @@ public final class DonutModules {
 				}
 				case CLOSING -> {
 					if (--wait > 0) return;
-					if (mc.screen != null) p.closeContainer();
+					if (mc.gui.screen() != null) p.closeContainer();
 					state = State.IDLE;
 					timer = interval.asInt() * 20;
 				}
@@ -257,10 +257,10 @@ public final class DonutModules {
 				wait = -1;
 				done = false;
 				tries.clear();
-				if (mc.screen == null && autoOpen.get() && !Freecam.active() && --openTimer <= 0
+				if (mc.gui.screen() == null && autoOpen.get() && !Freecam.active() && --openTimer <= 0
 					&& mc.hitResult instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK && mc.level.getBlockState(bh.getBlockPos()).is(Blocks.SPAWNER)) {
 					mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, bh);
-					p.swing(InteractionHand.MAIN_HAND);
+					breezeclient.breezeclient.client.input.Swing.use(p, net.minecraft.world.InteractionHand.MAIN_HAND);
 					openTimer = openEvery.asInt() * 20;
 				}
 				return;
@@ -277,7 +277,7 @@ public final class DonutModules {
 			for (Slot s : menu.slots) {
 				if (isPlayerSlot(p, s) || s.getItem().isEmpty() || want.isEmpty()) continue;
 				if (nameOf(s.getItem()).contains(want)) {
-					mc.gameMode.handleInventoryMouseClick(menu.containerId, s.index, 0, ClickType.PICKUP, p);
+					mc.gameMode.handleContainerInput(menu.containerId, s.index, 0, ContainerInput.PICKUP, p);
 					actions++;
 					done = true;
 					wait = limiter.nextDelayTicks(clickDelay.get() + 2, 1, 2);
@@ -288,7 +288,7 @@ public final class DonutModules {
 				for (Slot s : menu.slots) {
 					if (isPlayerSlot(p, s) || s.getItem().isEmpty()) continue;
 					if (stuck(tries, s.index, s.getItem().getCount())) continue; // refused, or a filler pane
-					mc.gameMode.handleInventoryMouseClick(menu.containerId, s.index, 0, ClickType.QUICK_MOVE, p);
+					mc.gameMode.handleContainerInput(menu.containerId, s.index, 0, ContainerInput.QUICK_MOVE, p);
 					actions++;
 					wait = limiter.nextDelayTicks(clickDelay.get(), clickDelay.get() * 0.3, 1);
 					return;
@@ -372,7 +372,7 @@ public final class DonutModules {
 				List<BlockPos> hits = en.getValue();
 				if (hits.size() < minCount.asInt()) continue;
 				int cx = ChunkPos.getX(en.getKey()), cz = ChunkPos.getZ(en.getKey());
-				if (Math.max(Math.abs(cx - me.x), Math.abs(cz - me.z)) <= minDistance.asInt()) continue;
+				if (Math.max(Math.abs(cx - me.x()), Math.abs(cz - me.z())) <= minDistance.asInt()) continue;
 				int x1 = Integer.MAX_VALUE, y1 = Integer.MAX_VALUE, z1 = Integer.MAX_VALUE, x2 = Integer.MIN_VALUE, y2 = Integer.MIN_VALUE, z2 = Integer.MIN_VALUE;
 				for (BlockPos b : hits) {
 					x1 = Math.min(x1, b.getX());
@@ -476,7 +476,7 @@ public final class DonutModules {
 				if (p == mc.player || p == mc.getCameraEntity() || p.isSpectator()) continue;
 				String name = p.getName().getString();
 				if (skipFriends.get() && Friends.is(name)) continue;
-				chunks.put(ChunkPos.asLong(p.getBlockX() >> 4, p.getBlockZ() >> 4), new Seen(name, p.getY(), now));
+				chunks.put(ChunkPos.pack(p.getBlockX() >> 4, p.getBlockZ() >> 4), new Seen(name, p.getY(), now));
 			}
 		}
 

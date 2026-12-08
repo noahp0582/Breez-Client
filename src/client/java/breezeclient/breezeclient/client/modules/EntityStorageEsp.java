@@ -33,7 +33,7 @@ public class EntityStorageEsp extends Module {
 	protected void onRender(RenderFrame f) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return;
-		var cam = mc.gameRenderer.getMainCamera();
+		var cam = mc.gameRenderer.mainCamera();
 		Vec3 cp = cam.position();
 		var fwd = cam.forwardVector();
 		double r2 = range.get() * range.get();

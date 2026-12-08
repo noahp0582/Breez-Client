@@ -49,7 +49,7 @@ public class TrailFinder extends Module {
 		var mc = Minecraft.getInstance();
 		if (mc.player == null || ++ticks % 40 != 0) return;
 		var snap = ChunkAgeTracker.current().snapshot();
-		int pcx = mc.player.chunkPosition().x, pcz = mc.player.chunkPosition().z;
+		int pcx = mc.player.chunkPosition().x(), pcz = mc.player.chunkPosition().z();
 		long bestD = Long.MAX_VALUE;
 		int bx = 0, bz = 0;
 		boolean found = false;
@@ -89,8 +89,8 @@ public class TrailFinder extends Module {
 	protected void onRender(RenderFrame f) {
 		var mc = Minecraft.getInstance();
 		if (!have || mc.player == null) return;
-		Vec3 cam = mc.gameRenderer.getMainCamera().position();
-		var fwd = mc.gameRenderer.getMainCamera().forwardVector();
+		Vec3 cam = mc.gameRenderer.mainCamera().position();
+		var fwd = mc.gameRenderer.mainCamera().forwardVector();
 		double y = mc.player.getY() + 1.0;
 		double x = tx * 16 + 8, z = tz * 16 + 8;
 		int c = color.get() | 0xFF000000;

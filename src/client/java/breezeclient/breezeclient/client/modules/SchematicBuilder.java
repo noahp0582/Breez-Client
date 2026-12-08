@@ -31,7 +31,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -1159,7 +1159,7 @@ public class SchematicBuilder extends Module {
 			return;
 		}
 		lookTicks = 0;
-		if (mc.gameMode.continueDestroyBlock(pos, bh.getDirection())) p.swing(InteractionHand.MAIN_HAND);
+		breezeclient.breezeclient.client.input.Swing.dig(mc, p, pos, bh.getDirection());
 	}
 
 	// placing ----------------------------------------------------------------------------------------------------
@@ -1201,7 +1201,7 @@ public class SchematicBuilder extends Module {
 		for (int i = 9; i < 36; i++) {
 			if (p.getInventory().getItem(i).is(item)) {
 				int hot = p.getInventory().getSelectedSlot();
-				mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, i, hot, ClickType.SWAP, p);
+				mc.gameMode.handleContainerInput(p.inventoryMenu.containerId, i, hot, ContainerInput.SWAP, p);
 				timer = limiter.nextDelayTicks(4, 1, 2);
 				return -3;
 			}
@@ -1266,7 +1266,7 @@ public class SchematicBuilder extends Module {
 		}
 		BlockHitResult cross = (BlockHitResult) mc.hitResult;
 		mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, new BlockHitResult(cross.getLocation(), cross.getDirection(), cross.getBlockPos(), false));
-		p.swing(InteractionHand.MAIN_HAND);
+		breezeclient.breezeclient.client.input.Swing.use(p, InteractionHand.MAIN_HAND);
 		state = State.VERIFY;
 		timer = limiter.nextDelayTicks(delay.get(), delay.get() * 0.3, 1);
 	}
@@ -1337,7 +1337,7 @@ public class SchematicBuilder extends Module {
 	}
 
 	private boolean startBuying(Minecraft mc, LocalPlayer p, Item item) {
-		if (!autoBuy.get() || buyBroken || p.hasInfiniteMaterials() || mc.screen != null) return false;
+		if (!autoBuy.get() || buyBroken || p.hasInfiniteMaterials() || mc.gui.screen() != null) return false;
 		if (item == buyRetryItem && System.currentTimeMillis() < buyRetryAt) return false;
 		double each = limitFor(item), total = PriceParser.parse(budget.get());
 		if (Double.isNaN(each) || Double.isNaN(total) || each <= 0) {

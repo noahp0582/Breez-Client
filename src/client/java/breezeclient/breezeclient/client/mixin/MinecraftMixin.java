@@ -28,13 +28,14 @@ public abstract class MinecraftMixin {
 		UseClicks.keyState(((Minecraft) (Object) this).options.keyUse.isDown());
 	}
 
-	@Inject(method = "pickBlock", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "pickBlockOrEntity", at = @At("HEAD"), cancellable = true)
 	private void breez$noPick(CallbackInfo ci) {
 		if (Freecam.active()) ci.cancel();
 	}
 
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
 	private void breez$noContinue(boolean bl, CallbackInfo ci) {
+		if (breezeclient.breezeclient.client.input.Swing.moduleDigging((Minecraft) (Object) this)) ci.cancel();
 		if (Freecam.active()) ci.cancel();
 	}
 }

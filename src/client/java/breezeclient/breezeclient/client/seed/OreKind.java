@@ -28,13 +28,13 @@ public enum OreKind {
 
 	public static OreKind of(BlockState s) {
 		if (s.is(Blocks.ANCIENT_DEBRIS)) return ANCIENT_DEBRIS;
-		if (s.is(BlockTags.DIAMOND_ORES)) return DIAMOND;
-		if (s.is(BlockTags.EMERALD_ORES)) return EMERALD;
+		if (s.is(net.minecraft.tags.BlockItemTags.DIAMOND_ORES.block())) return DIAMOND;
+		if (s.is(net.minecraft.tags.BlockItemTags.EMERALD_ORES.block())) return EMERALD;
 		if (s.is(BlockTags.GOLD_ORES) || s.is(Blocks.NETHER_GOLD_ORE)) return GOLD;
 		if (s.is(BlockTags.IRON_ORES)) return IRON;
-		if (s.is(BlockTags.REDSTONE_ORES)) return REDSTONE;
-		if (s.is(BlockTags.LAPIS_ORES)) return LAPIS;
-		if (s.is(BlockTags.COAL_ORES)) return COAL;
+		if (s.is(net.minecraft.tags.BlockItemTags.REDSTONE_ORES.block())) return REDSTONE;
+		if (s.is(net.minecraft.tags.BlockItemTags.LAPIS_ORES.block())) return LAPIS;
+		if (s.is(net.minecraft.tags.BlockItemTags.COAL_ORES.block())) return COAL;
 		if (s.is(BlockTags.COPPER_ORES)) return COPPER;
 		if (s.is(Blocks.NETHER_QUARTZ_ORE)) return QUARTZ;
 		return null;

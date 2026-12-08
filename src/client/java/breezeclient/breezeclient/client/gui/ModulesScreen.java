@@ -84,7 +84,7 @@ public class ModulesScreen extends BreezScreen {
 		@Override
 		public boolean click(int mx, int my, int button) {
 			if (!shown || !hit(mx, my)) return false;
-			if (button == 1 || (button == 0 && onDots(mx, my))) Minecraft.getInstance().setScreen(new ModuleScreen(module));
+			if (button == 1 || (button == 0 && onDots(mx, my))) Minecraft.getInstance().gui.setScreen(new ModuleScreen(module));
 			else if (button == 0) module.toggle();
 			return true;
 		}
@@ -237,7 +237,7 @@ public class ModulesScreen extends BreezScreen {
 		double s = scale();
 		int mx = (int) (e.x() / s), my = (int) (e.y() / s);
 		if (my >= vh - BAR_H) { // the bottom bar is above the windows
-			if (!search.click(mx, my, e.button())) Widget.clearFocus();
+			if (!search.click(mx, my, Widget.button(e))) Widget.clearFocus();
 			return true;
 		}
 		return super.mouseClicked(e, dbl);
@@ -251,11 +251,11 @@ public class ModulesScreen extends BreezScreen {
 
 	@Override
 	public boolean keyPressed(net.minecraft.client.input.KeyEvent e) {
-		if (e.key() == 70 && (e.modifiers() & 2) != 0) { // ctrl+F focuses search
+		if (e.key() == com.mojang.blaze3d.platform.InputConstants.KEY_F && e.hasControlDownWithQuirk()) { // ctrl+F focuses search
 			Widget.setFocus(search);
 			return true;
 		}
-		if (e.key() == 256 && !search.text.isEmpty()) { // escape clears a search before it closes the screen
+		if (e.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE && !search.text.isEmpty()) { // escape clears a search before it closes the screen
 			search.setText("");
 			search.cursor = 0;
 			Widget.clearFocus();

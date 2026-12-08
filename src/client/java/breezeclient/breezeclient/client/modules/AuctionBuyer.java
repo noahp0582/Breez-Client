@@ -10,7 +10,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -95,7 +95,7 @@ final class AuctionBuyer {
 	private int pause() { return limiter.nextDelayTicks(config.clickDelay() + 2, 1, 2); }
 
 	private static AbstractContainerScreen<?> container(Minecraft mc) {
-		if (mc.player != null && mc.screen instanceof AbstractContainerScreen<?> cs && cs.getMenu() != mc.player.inventoryMenu) return cs;
+		if (mc.player != null && mc.gui.screen() instanceof AbstractContainerScreen<?> cs && cs.getMenu() != mc.player.inventoryMenu) return cs;
 		return null;
 	}
 
@@ -118,7 +118,7 @@ final class AuctionBuyer {
 	private static String name(ItemStack s) { return s.getHoverName().getString().toLowerCase(Locale.ROOT); }
 
 	private Result end(Minecraft mc, Result r, String why) {
-		if (mc.player != null && mc.screen != null) mc.player.closeContainer();
+		if (mc.player != null && mc.gui.screen() != null) mc.player.closeContainer();
 		note = why;
 		outcome = r;
 		return r;
@@ -136,7 +136,7 @@ final class AuctionBuyer {
 		switch (state) {
 			case OPEN -> {
 				if (timer == 1) {
-					if (mc.screen != null) p.closeContainer();
+					if (mc.gui.screen() != null) p.closeContainer();
 					String c = config.command().trim();
 					if (c.isEmpty()) return end(mc, Result.FAILED, "the auction command is blank");
 					if (!signSearch) c = c + " " + query;
@@ -166,13 +166,13 @@ final class AuctionBuyer {
 					go(State.OPEN, pause());
 					return Result.WORKING;
 				}
-				mc.gameMode.handleInventoryMouseClick(cs.getMenu().containerId, button.index, 0, ClickType.PICKUP, p);
+				mc.gameMode.handleContainerInput(cs.getMenu().containerId, button.index, 0, ContainerInput.PICKUP, p);
 				go(State.SIGN, 0);
 			}
 			case SIGN -> {
-				if (mc.screen instanceof AbstractSignEditScreen sign) {
+				if (mc.gui.screen() instanceof AbstractSignEditScreen sign) {
 					if (!typed) {
-						query.codePoints().forEach(cp -> sign.charTyped(new CharacterEvent(cp, 0)));
+						query.codePoints().forEach(cp -> sign.charTyped(new CharacterEvent(cp)));
 						typed = true;
 						wait = pause() + 4;
 					} else {
@@ -216,7 +216,7 @@ final class AuctionBuyer {
 				}
 				countBefore = count(p, item);
 				pendingPrice = bestPrice;
-				mc.gameMode.handleInventoryMouseClick(cs.getMenu().containerId, best.index, 0, ClickType.PICKUP, p);
+				mc.gameMode.handleContainerInput(cs.getMenu().containerId, best.index, 0, ContainerInput.PICKUP, p);
 				go(State.CONFIRM, pause() + 4);
 			}
 			case CONFIRM -> {
@@ -241,7 +241,7 @@ final class AuctionBuyer {
 					if (button == null && !label.isEmpty() && name(st).contains(label)) button = s;
 				}
 				if (button == null) return timer > 60 ? end(mc, Result.FAILED, "no '" + config.confirmLabel() + "' button in the confirm window") : Result.WORKING;
-				mc.gameMode.handleInventoryMouseClick(cs.getMenu().containerId, button.index, 0, ClickType.PICKUP, p);
+				mc.gameMode.handleContainerInput(cs.getMenu().containerId, button.index, 0, ContainerInput.PICKUP, p);
 				spent += pendingPrice; // committed from here on, whatever the server answers
 				purchases++;
 				go(State.WAIT_ITEM, 0);
@@ -251,7 +251,7 @@ final class AuctionBuyer {
 				else if (timer > 80) return end(mc, Result.FAILED, "paid " + PriceParser.format(pendingPrice) + " but no " + query + " arrived (check /ah for a collection box)");
 			}
 			case CLOSE -> {
-				if (mc.screen != null) p.closeContainer();
+				if (mc.gui.screen() != null) p.closeContainer();
 				if (count(p, item) >= wanted || purchases >= MAX_PURCHASES || budget - spent <= 0)
 					return end(mc, Result.BOUGHT, "bought " + purchases + " listing(s) for " + PriceParser.format(spent));
 				go(State.OPEN, pause() + 10);

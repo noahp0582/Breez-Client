@@ -33,7 +33,7 @@ public class AutoEat extends Module {
 	protected void onTick() {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer p = mc.player;
-		if (p == null || mc.screen != null) return;
+		if (p == null || mc.gui.screen() != null) return;
 		if (savedSlot >= 0) {
 			ticksEating++;
 			idleTicks = p.isUsingItem() ? 0 : idleTicks + 1;

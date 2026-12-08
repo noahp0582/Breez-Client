@@ -230,7 +230,7 @@ public class SusChunks extends Module {
 		results.clear();
 		for (Map.Entry<Long, List<BlockPos>> en : target.hitsByChunk().entrySet()) {
 			int cx = ChunkPos.getX(en.getKey()), cz = ChunkPos.getZ(en.getKey());
-			if (Math.max(Math.abs(cx - mine.x), Math.abs(cz - mine.z)) <= minDistance.asInt()) continue;
+			if (Math.max(Math.abs(cx - mine.x()), Math.abs(cz - mine.z())) <= minDistance.asInt()) continue;
 			Map<String, Integer> counts = new HashMap<>();
 			int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
 			int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
@@ -262,7 +262,7 @@ public class SusChunks extends Module {
 		for (Entity e : level.entitiesForRendering()) {
 			if (e instanceof Player || !(e instanceof LivingEntity || e instanceof ItemFrame)) continue;
 			String type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();
-			long key = ChunkPos.asLong(e.getBlockX() >> 4, e.getBlockZ() >> 4);
+			long key = ChunkPos.pack(e.getBlockX() >> 4, e.getBlockZ() >> 4);
 			out.computeIfAbsent(key, k -> new ArrayList<>())
 				.add(new BaseSignatures.EntityPoint(type, e.hasCustomName(), new Pos(e.getBlockX(), e.getBlockY(), e.getBlockZ())));
 		}
@@ -330,12 +330,12 @@ public class SusChunks extends Module {
 		for (long key : keys) {
 			Snapshot snap = perChunk.get(key);
 			int cx = ChunkPos.getX(key), cz = ChunkPos.getZ(key);
-			if (Math.max(Math.abs(cx - mine.x), Math.abs(cz - mine.z)) <= minDistance.asInt()) continue;
+			if (Math.max(Math.abs(cx - mine.x()), Math.abs(cz - mine.z())) <= minDistance.asInt()) continue;
 			boolean nearNatural = false;
 			if (ignoreNatural.get()) {
 				for (int dx = -1; dx <= 1 && !nearNatural; dx++) {
 					for (int dz = -1; dz <= 1; dz++) {
-						if (natural.contains(ChunkPos.asLong(cx + dx, cz + dz))) {
+						if (natural.contains(ChunkPos.pack(cx + dx, cz + dz))) {
 							nearNatural = true;
 							break;
 						}
@@ -358,7 +358,7 @@ public class SusChunks extends Module {
 			if (ignoreNatural.get()) {
 				for (int dx = -2; dx <= 2 && !nearBig; dx++) {
 					for (int dz = -2; dz <= 2; dz++) {
-						if (bigNatural.contains(ChunkPos.asLong(cx + dx, cz + dz))) {
+						if (bigNatural.contains(ChunkPos.pack(cx + dx, cz + dz))) {
 							nearBig = true;
 							break;
 						}
@@ -371,7 +371,7 @@ public class SusChunks extends Module {
 				Map<String, List<Pos>> merged = new HashMap<>();
 				for (int dx = -1; dx <= 1; dx++) {
 					for (int dz = -1; dz <= 1; dz++) {
-						Snapshot nb = perChunk.get(ChunkPos.asLong(cx + dx, cz + dz));
+						Snapshot nb = perChunk.get(ChunkPos.pack(cx + dx, cz + dz));
 						if (nb == null) continue;
 						for (String id : BaseSignatures.CLUSTER_BLOCKS) {
 							List<Pos> l = nb.byId().get(id);
@@ -384,7 +384,7 @@ public class SusChunks extends Module {
 			if (enabled.contains(Signature.ENTITY_CLUSTER) && entities.containsKey(key)) {
 				List<BaseSignatures.EntityPoint> merged = new ArrayList<>();
 				for (int dx = -1; dx <= 1; dx++) {
-					for (int dz = -1; dz <= 1; dz++) merged.addAll(entities.getOrDefault(ChunkPos.asLong(cx + dx, cz + dz), List.of()));
+					for (int dz = -1; dz <= 1; dz++) merged.addAll(entities.getOrDefault(ChunkPos.pack(cx + dx, cz + dz), List.of()));
 				}
 				findings.addAll(BaseSignatures.evaluateEntities(merged, nearNatural, cx, cz));
 			}
@@ -423,13 +423,13 @@ public class SusChunks extends Module {
 			}
 		}
 		Set<Long> flagged = new HashSet<>();
-		for (Result r : fresh) flagged.add(ChunkPos.asLong(r.chunkX(), r.chunkZ()));
+		for (Result r : fresh) flagged.add(ChunkPos.pack(r.chunkX(), r.chunkZ()));
 		results.clear();
 		for (Result r : fresh) {
 			int touching = 0;
 			for (int dx = -1; dx <= 1; dx++) {
 				for (int dz = -1; dz <= 1; dz++) {
-					if ((dx != 0 || dz != 0) && flagged.contains(ChunkPos.asLong(r.chunkX() + dx, r.chunkZ() + dz))) touching++;
+					if ((dx != 0 || dz != 0) && flagged.contains(ChunkPos.pack(r.chunkX() + dx, r.chunkZ() + dz))) touching++;
 				}
 			}
 			if (touching == 0) {

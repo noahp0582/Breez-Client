@@ -329,7 +329,7 @@ public class AutoDig extends Module {
 			setEnabled(false);
 			return;
 		}
-		if (mc.screen != null) { // a menu is open: wait, and never keep a dig going behind it
+		if (mc.gui.screen() != null) { // a menu is open: wait, and never keep a dig going behind it
 			stopDig(mc);
 			nav.releaseKeys();
 			return;
@@ -583,7 +583,7 @@ public class AutoDig extends Module {
 			p.getInventory().setSelectedSlot(slot);
 			return; // the next tick digs with the new tool
 		}
-		if (mc.gameMode.continueDestroyBlock(target, bh.getDirection())) p.swing(InteractionHand.MAIN_HAND);
+		breezeclient.breezeclient.client.input.Swing.dig(mc, p, target, bh.getDirection());
 		digging = true;
 	}
 

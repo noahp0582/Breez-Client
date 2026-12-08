@@ -164,28 +164,28 @@ public final class Controls {
 			if (!isFocused()) return false;
 			boolean ctrl = (mods & 2) != 0;
 			switch (key) {
-				case 259 -> { // backspace
+				case InputConstants.KEY_BACKSPACE -> {
 					if (cursor > 0) {
 						text = text.substring(0, cursor - 1) + text.substring(cursor);
 						cursor--;
 						onChange.accept(text);
 					}
 				}
-				case 261 -> { // delete
+				case InputConstants.KEY_DELETE -> {
 					if (cursor < text.length()) {
 						text = text.substring(0, cursor) + text.substring(cursor + 1);
 						onChange.accept(text);
 					}
 				}
-				case 263 -> cursor = Math.max(0, cursor - 1);
-				case 262 -> cursor = Math.min(text.length(), cursor + 1);
+				case InputConstants.KEY_LEFT -> cursor = Math.max(0, cursor - 1);
+				case InputConstants.KEY_RIGHT -> cursor = Math.min(text.length(), cursor + 1);
 				case 268 -> cursor = 0;
 				case 269 -> cursor = text.length();
-				case 257, 335 -> {
+				case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> {
 					Widget.clearFocus();
 					onCommit.accept(text);
 				}
-				case 256 -> {
+				case InputConstants.KEY_ESCAPE -> {
 					Widget.clearFocus();
 					onCancel.run();
 				}
@@ -375,7 +375,7 @@ public final class Controls {
 		public static String keyName(int key) {
 			if (key < 0) return "None";
 			try {
-				return InputConstants.Type.KEYSYM.getOrCreate(key).getDisplayName().getString();
+				return InputConstants.Type.KEYBOARD.getOrCreate(key).getDisplayName().getString();
 			} catch (RuntimeException e) {
 				return "Key " + key;
 			}

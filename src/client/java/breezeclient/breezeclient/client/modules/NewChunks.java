@@ -41,7 +41,7 @@ public class NewChunks extends Module {
 	protected void onRender(RenderFrame f) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
-		int pcx = mc.player.chunkPosition().x, pcz = mc.player.chunkPosition().z;
+		int pcx = mc.player.chunkPosition().x(), pcz = mc.player.chunkPosition().z();
 		int r = range.asInt();
 		double y = followY.get() ? Math.floor(mc.player.getY()) + 0.02 : fixedY.get();
 		boolean doFill = fill.get() && f instanceof RenderUtil;

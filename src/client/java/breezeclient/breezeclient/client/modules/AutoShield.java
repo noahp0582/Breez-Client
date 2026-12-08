@@ -148,7 +148,7 @@ public class AutoShield extends Module {
 		LocalPlayer p = mc.player;
 		if (p == null || mc.level == null || mc.gameMode == null || mc.getConnection() == null) return;
 		if (tickSwap(mc, p)) return;
-		if (mc.screen != null) {
+		if (mc.gui.screen() != null) {
 			stopBlocking(mc);
 			return;
 		}

@@ -61,8 +61,8 @@ public final class AllModulesTest {
 		}
 		ticks++;
 		mc.options.pauseOnLostFocus = false;
-		if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-		if (mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen) { mc.player.respawn(); mc.setScreen(null); }
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen) { mc.player.respawn(); mc.gui.setScreen(null); }
 		if (ticks == 10) {
 			cmd(mc, "time set day");
 			cmd(mc, "fill -6 148 -6 6 148 6 minecraft:stone");
@@ -111,7 +111,7 @@ public final class AllModulesTest {
 		} catch (Throwable t) {
 			DebugLog.record(DebugLog.Kind.ERROR, m.name(), "onDisable threw", t);
 		}
-		if (mc.screen != null) mc.setScreen(null); // looters and builders may open containers
+		if (mc.gui.screen() != null) mc.gui.setScreen(null); // looters and builders may open containers
 		int crashes = ModuleManager.crashCount() - crashesBefore;
 		List<DebugLog.Entry> all = DebugLog.entries();
 		List<DebugLog.Entry> mine = all.subList(Math.min(entriesBefore, all.size()), all.size());

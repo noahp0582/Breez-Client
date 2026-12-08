@@ -139,30 +139,31 @@ public class CommandManager {
 		return true;
 	}
 
-	/** GLFW key code for a name; -1 for "none"; Integer.MIN_VALUE when unknown. */
+	/** Key code (SDL scancode, as Minecraft 26 uses) for a name; -1 for "none"; Integer.MIN_VALUE when unknown. */
 	public static int keyFromName(String name) {
 		String n = name.toLowerCase(Locale.ROOT);
 		if (n.equals("none")) return -1;
 		if (n.length() == 1) {
 			char c = n.charAt(0);
-			if (c >= 'a' && c <= 'z') return 'A' + (c - 'a');
-			if (c >= '0' && c <= '9') return c;
+			if (c >= 'a' && c <= 'z') return 4 + (c - 'a');
+			if (c == '0') return 39;
+			if (c >= '1' && c <= '9') return 30 + (c - '1');
 		}
-		if (n.matches("f([1-9]|1[0-2])")) return 290 + Integer.parseInt(n.substring(1)) - 1;
+		if (n.matches("f([1-9]|1[0-2])")) return 58 + Integer.parseInt(n.substring(1)) - 1;
 		return switch (n) {
-			case "rshift" -> 344;
-			case "lshift" -> 340;
-			case "rctrl" -> 345;
-			case "lctrl" -> 341;
-			case "ralt" -> 346;
-			case "lalt" -> 342;
-			case "space" -> 32;
-			case "tab" -> 258;
-			case "grave" -> 96;
-			case "up" -> 265;
-			case "down" -> 264;
-			case "left" -> 263;
-			case "right" -> 262;
+			case "rshift" -> 229;
+			case "lshift" -> 225;
+			case "rctrl" -> 228;
+			case "lctrl" -> 224;
+			case "ralt" -> 230;
+			case "lalt" -> 226;
+			case "space" -> 44;
+			case "tab" -> 43;
+			case "grave" -> 53;
+			case "up" -> 82;
+			case "down" -> 81;
+			case "left" -> 80;
+			case "right" -> 79;
 			default -> Integer.MIN_VALUE;
 		};
 	}

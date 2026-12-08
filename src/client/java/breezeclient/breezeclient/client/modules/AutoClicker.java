@@ -31,7 +31,7 @@ public class AutoClicker extends Module {
 	protected void onTick() {
 		Minecraft mc = Minecraft.getInstance();
 		var p = mc.player;
-		if (p == null || mc.gameMode == null || mc.screen != null) return;
+		if (p == null || mc.gameMode == null || mc.gui.screen() != null) return;
 		if (wait > 0) {
 			wait--;
 			return;

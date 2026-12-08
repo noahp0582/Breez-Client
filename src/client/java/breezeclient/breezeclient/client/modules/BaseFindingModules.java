@@ -116,7 +116,7 @@ public final class BaseFindingModules {
 			int r = radius.asInt();
 			for (int dx = -r; dx <= r; dx++) {
 				for (int dz = -r; dz <= r; dz++) {
-					LevelChunk c = level.getChunkSource().getChunk(me.x + dx, me.z + dz, false);
+					LevelChunk c = level.getChunkSource().getChunk(me.x() + dx, me.z() + dz, false);
 					if (c == null) continue;
 					chunks++;
 					for (BlockEntity be : c.getBlockEntities().values()) {
@@ -208,7 +208,7 @@ public final class BaseFindingModules {
 				boolean nearNatural = false;
 				for (int dx = -1; dx <= 1 && !nearNatural; dx++) {
 					for (int dz = -1; dz <= 1; dz++) {
-						if (skip.contains(ChunkPos.asLong(kx + dx, kz + dz))) {
+						if (skip.contains(ChunkPos.pack(kx + dx, kz + dz))) {
 							nearNatural = true;
 							break;
 						}
@@ -415,7 +415,7 @@ public final class BaseFindingModules {
 		@Override
 		protected void onDisable() { results.clear(); }
 
-		private static long key(int cx, int cz) { return ChunkPos.asLong(cx, cz); }
+		private static long key(int cx, int cz) { return ChunkPos.pack(cx, cz); }
 
 		@Override
 		protected void onTick() {
@@ -464,7 +464,7 @@ public final class BaseFindingModules {
 			for (Map.Entry<Long, Integer> en : score.entrySet()) {
 				if (en.getValue() < threshold.asInt()) continue;
 				int cx = ChunkPos.getX(en.getKey()), cz = ChunkPos.getZ(en.getKey());
-				if (Math.max(Math.abs(cx - me.x), Math.abs(cz - me.z)) <= minDistance.asInt()) continue;
+				if (Math.max(Math.abs(cx - me.x()), Math.abs(cz - me.z())) <= minDistance.asInt()) continue;
 				int y = ys.getOrDefault(en.getKey(), mc.player.getBlockY());
 				results.add(new Result(cx, cz, en.getValue(), why.get(en.getKey()), y));
 			}
@@ -555,7 +555,7 @@ public final class BaseFindingModules {
 			}
 			switch (state) {
 				case IDLE -> {
-					if (--timer > 0 || mc.screen != null) return;
+					if (--timer > 0 || mc.gui.screen() != null) return;
 					if (maxTeleports.asInt() > 0 && count >= maxTeleports.asInt()) {
 						finish("Stopped after " + count + " teleports, nothing found");
 						return;
@@ -678,17 +678,17 @@ public final class BaseFindingModules {
 			List<Long> todo = new ArrayList<>();
 			for (long key : loaded) {
 				if (sims.containsKey(key)) continue;
-				if (Math.max(Math.abs(ChunkPos.getX(key) - me.x), Math.abs(ChunkPos.getZ(key) - me.z)) > 8) continue;
+				if (Math.max(Math.abs(ChunkPos.getX(key) - me.x()), Math.abs(ChunkPos.getZ(key) - me.z())) > 8) continue;
 				todo.add(key);
 			}
 			todo.sort(Comparator.comparingLong(k -> {
-				long dx = ChunkPos.getX(k) - me.x, dz = ChunkPos.getZ(k) - me.z;
+				long dx = ChunkPos.getX(k) - me.x(), dz = ChunkPos.getZ(k) - me.z();
 				return dx * dx + dz * dz;
 			}));
 			long deadline = System.nanoTime() + 4_000_000L;
 			for (long key : todo) {
 				if (System.nanoTime() > deadline) break;
-				ChunkPos cp = new ChunkPos(key);
+				ChunkPos cp = ChunkPos.unpack(key);
 				if (!breezeclient.breezeclient.client.seed.SeedOreSim.ready(level, cp)) continue;
 				sims.put(key, breezeclient.breezeclient.client.seed.SeedOreSim.simulate(level, cp, seed, true));
 			}
@@ -705,7 +705,7 @@ public final class BaseFindingModules {
 			ChunkPos me = mc.player.chunkPosition();
 			for (Map.Entry<Long, Map<BlockPos, BlockState>> en : sims.entrySet()) {
 				int cx = ChunkPos.getX(en.getKey()), cz = ChunkPos.getZ(en.getKey());
-				if (Math.max(Math.abs(cx - me.x), Math.abs(cz - me.z)) <= minDistance.asInt()) continue;
+				if (Math.max(Math.abs(cx - me.x()), Math.abs(cz - me.z())) <= minDistance.asInt()) continue;
 				if (level.getChunkSource().getChunk(cx, cz, false) == null) continue; // unloaded chunks read as air, not as mined
 				int predicted = 0, missing = 0;
 				BlockPos sample = null;
@@ -723,7 +723,7 @@ public final class BaseFindingModules {
 			}
 			results.sort(Comparator.comparingDouble(Result::ratio).reversed());
 			for (Result r : results) {
-				if (!announced.add(ChunkPos.asLong(r.chunkX(), r.chunkZ())) || !notify.get()) continue;
+				if (!announced.add(ChunkPos.pack(r.chunkX(), r.chunkZ())) || !notify.get()) continue;
 				EspModule.say(String.format(Locale.ROOT, "Mined-out chunk (%d, %d): %d of %d predicted ores gone, near %d %d %d",
 					r.chunkX(), r.chunkZ(), r.missing(), r.predicted(), r.sample().getX(), r.sample().getY(), r.sample().getZ()));
 			}

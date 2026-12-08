@@ -149,7 +149,7 @@ public class SeedOres extends Module {
 		}
 		if (++ticks % 100 == 0) {
 			sims.keySet().removeIf(k -> !ChunkScanner.loadedChunks().contains(k));
-			hidden.keySet().removeIf(p -> !ChunkScanner.loadedChunks().contains(ChunkPos.asLong(p.getX() >> 4, p.getZ() >> 4)));
+			hidden.keySet().removeIf(p -> !ChunkScanner.loadedChunks().contains(ChunkPos.pack(p.getX() >> 4, p.getZ() >> 4)));
 		}
 
 		ChunkPos mine = mc.player.chunkPosition();
@@ -159,13 +159,13 @@ public class SeedOres extends Module {
 		for (long key : ChunkScanner.loadedChunks()) {
 			if (sims.containsKey(key)) continue;
 			int cx = ChunkPos.getX(key), cz = ChunkPos.getZ(key);
-			if (Math.max(Math.abs(cx - mine.x), Math.abs(cz - mine.z)) > r) continue;
+			if (Math.max(Math.abs(cx - mine.x()), Math.abs(cz - mine.z())) > r) continue;
 			todo.add(key);
 		}
 		todo.sort((a, b) -> Long.compare(dist(a, mine), dist(b, mine)));
 		for (long key : todo) {
 			if (System.nanoTime() > deadline) break;
-			ChunkPos cp = new ChunkPos(key);
+			ChunkPos cp = ChunkPos.unpack(key);
 			if (!SeedOreSim.ready(level, cp)) continue;
 			sims.put(key, SeedOreSim.simulate(level, cp, seed));
 		}
@@ -176,7 +176,7 @@ public class SeedOres extends Module {
 	}
 
 	private static long dist(long key, ChunkPos mine) {
-		long dx = ChunkPos.getX(key) - mine.x, dz = ChunkPos.getZ(key) - mine.z;
+		long dx = ChunkPos.getX(key) - mine.x(), dz = ChunkPos.getZ(key) - mine.z();
 		return dx * dx + dz * dz;
 	}
 
@@ -184,7 +184,7 @@ public class SeedOres extends Module {
 	protected void onRender(RenderFrame f) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return;
-		var cam = mc.gameRenderer.getMainCamera();
+		var cam = mc.gameRenderer.mainCamera();
 		var pos = cam.position();
 		var fwd = cam.forwardVector();
 		double r2 = range.get() * range.get();
@@ -218,13 +218,13 @@ public class SeedOres extends Module {
 		int r = simRadius.asInt(), loaded = 0, inRadius = 0, ready = 0;
 		for (long key : ChunkScanner.loadedChunks()) {
 			loaded++;
-			if (Math.max(Math.abs(ChunkPos.getX(key) - mine.x), Math.abs(ChunkPos.getZ(key) - mine.z)) > r) continue;
+			if (Math.max(Math.abs(ChunkPos.getX(key) - mine.x()), Math.abs(ChunkPos.getZ(key) - mine.z())) > r) continue;
 			inRadius++;
-			if (SeedOreSim.ready(level, new ChunkPos(key))) ready++;
+			if (SeedOreSim.ready(level, ChunkPos.unpack(key))) ready++;
 		}
 		sb.append("chunks loaded ").append(loaded).append(", within simulate radius ").append(inRadius).append(", with all 8 neighbours loaded ").append(ready).append(", simulated ").append(sims.size()).append('\n');
 		int predicted = 0, inRange = 0, carved = 0, alreadyShown = 0, drawn = 0;
-		var pos = mc.gameRenderer.getMainCamera().position();
+		var pos = mc.gameRenderer.mainCamera().position();
 		double r2 = range.get() * range.get();
 		for (var chunk : sims.values()) {
 			for (var en : chunk.entrySet()) {
@@ -283,8 +283,8 @@ public class SeedOres extends Module {
 		for (var en : predicted.entrySet()) {
 			OreKind k = OreKind.of(en.getValue());
 			if (k == null) continue;
-			ChunkPos cp = new ChunkPos(en.getKey());
-			if (!sims.containsKey(cp.toLong())) continue; // only judge inside simulated chunks
+			ChunkPos cp = ChunkPos.containing(en.getKey());
+			if (!sims.containsKey(cp.pack())) continue; // only judge inside simulated chunks
 			stats.get(k)[0]++;
 			BlockState actual = level.getBlockState(en.getKey());
 			if (actual.getBlock() == en.getValue().getBlock()) stats.get(k)[1]++;

@@ -19,7 +19,7 @@ public class AutoWalk extends Module {
 	@Override
 	protected void onTick() {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.screen != null || mc.player == null) return;
+		if (mc.gui.screen() != null || mc.player == null) return;
 		Keys.press(mc.options.keyUp);
 		if (sprint.get()) Keys.press(mc.options.keySprint);
 		if (jump.get()) {

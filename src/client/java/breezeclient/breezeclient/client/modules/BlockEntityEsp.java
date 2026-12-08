@@ -14,7 +14,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
-import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
@@ -29,7 +28,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Highlights block entities straight from the chunk data the server sent, so storage, spawners, signs and beds show up even
+ * Highlights block entities straight from the chunk data the server sent, so storage, spawners and signs show up even
  * when their blocks are camouflaged, hidden by anti-xray or tucked behind other blocks.
  */
 public class BlockEntityEsp extends Module {
@@ -45,7 +44,6 @@ public class BlockEntityEsp extends Module {
 	private final BoolSetting furnaces = add(new BoolSetting("Furnaces", false), "Types", "Furnaces, smokers and blast furnaces.");
 	private final BoolSetting signs = add(new BoolSetting("Signs", false), "Types", "Signs and hanging signs.");
 	private final BoolSetting signText = add(new BoolSetting("Show sign text", true), "Types", "Show the first lines of each sign above it.", signs::get);
-	private final BoolSetting beds = add(new BoolSetting("Beds", false), "Types", "Beds (players sleep or set spawn near bases).");
 	private final BoolSetting banners = add(new BoolSetting("Banners", false), "Types", "Banners.");
 	private final BoolSetting skulls = add(new BoolSetting("Skulls and heads", false), "Types", "Player heads and mob skulls.");
 	private final BoolSetting others = add(new BoolSetting("Everything else", false), "Types", "Any other block entity (beacons, crafters, decorated pots, ...).");
@@ -65,7 +63,6 @@ public class BlockEntityEsp extends Module {
 		if (be instanceof HopperBlockEntity || be instanceof DispenserBlockEntity) return hoppers.get() ? 0xFF999999 : 0;
 		if (be instanceof AbstractFurnaceBlockEntity) return furnaces.get() ? 0xFFBBBBBB : 0;
 		if (be instanceof SignBlockEntity) return signs.get() ? 0xFFE8D28A : 0;
-		if (be instanceof BedBlockEntity) return beds.get() ? 0xFFFF5555 : 0;
 		if (be instanceof BannerBlockEntity) return banners.get() ? 0xFF55AAFF : 0;
 		if (be instanceof SkullBlockEntity) return skulls.get() ? 0xFFDDDDDD : 0;
 		return others.get() ? otherColor.get() : 0;
@@ -75,7 +72,7 @@ public class BlockEntityEsp extends Module {
 	protected void onRender(RenderFrame f) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return;
-		var cam = mc.gameRenderer.getMainCamera();
+		var cam = mc.gameRenderer.mainCamera();
 		Vec3 cp = cam.position();
 		var fwd = cam.forwardVector();
 		double r2 = range.get() * range.get();
@@ -99,7 +96,7 @@ public class BlockEntityEsp extends Module {
 				if (signText.get() && be instanceof SignBlockEntity sign) {
 					StringBuilder sb = new StringBuilder();
 					for (int i = 0; i < 4; i++) {
-						String line = sign.getFrontText().getMessage(i, false).getString().trim();
+						String line = sign.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).getMessages(false).get(i).getString().trim();
 						if (!line.isEmpty()) sb.append(sb.length() > 0 ? " | " : "").append(line);
 					}
 					if (sb.length() > 0) f.drawText(p.getX() + 0.5, p.getY() + 1.4, p.getZ() + 0.5, sb.toString(), c);

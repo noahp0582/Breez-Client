@@ -4,7 +4,7 @@ import breezeclient.breezeclient.core.gui.ColorMath;
 import breezeclient.breezeclient.core.gui.GuiTheme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
@@ -20,11 +20,11 @@ public final class Gfx {
 	/** Width of {@code s} in the GUI font, for code that has no Gfx at hand. */
 	public static int textWidth(String s) { return Minecraft.getInstance().font.width(ui(s)); }
 
-	public final GuiGraphics g;
+	public final GuiGraphicsExtractor g;
 	public final Font font;
 	public final GuiTheme theme;
 
-	public Gfx(GuiGraphics g, GuiTheme theme) {
+	public Gfx(GuiGraphicsExtractor g, GuiTheme theme) {
 		this.g = g;
 		this.font = Minecraft.getInstance().font;
 		this.theme = theme;
@@ -119,9 +119,9 @@ public final class Gfx {
 		rect(x + w - 1, y + 1, 1, h - 2, c);
 	}
 
-	public void text(String s, int x, int y, int color) { g.drawString(font, ui(s), x, y, color, false); }
+	public void text(String s, int x, int y, int color) { g.text(font, ui(s), x, y, color, false); }
 
-	public void textShadow(String s, int x, int y, int color) { g.drawString(font, ui(s), x, y, color, true); }
+	public void textShadow(String s, int x, int y, int color) { g.text(font, ui(s), x, y, color, true); }
 
 	public void textCentered(String s, int cx, int y, int color) { text(s, cx - width(s) / 2, y, color); }
 

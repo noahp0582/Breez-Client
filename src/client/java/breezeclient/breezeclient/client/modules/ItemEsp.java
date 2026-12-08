@@ -37,7 +37,7 @@ public class ItemEsp extends Module {
 	protected void onRender(RenderFrame f) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return;
-		Camera cam = mc.gameRenderer.getMainCamera();
+		Camera cam = mc.gameRenderer.mainCamera();
 		Vec3 cp = cam.position();
 		Vector3fc fwd = cam.forwardVector();
 		Vec3 start = new Vec3(cp.x + fwd.x() * 0.3, cp.y + fwd.y() * 0.3, cp.z + fwd.z() * 0.3);

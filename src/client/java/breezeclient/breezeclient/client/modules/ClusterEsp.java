@@ -75,7 +75,7 @@ public class ClusterEsp extends Module {
 	protected void onRender(RenderFrame f) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
-		Vec3 cam = mc.gameRenderer.getMainCamera().position();
+		Vec3 cam = mc.gameRenderer.mainCamera().position();
 		double r2 = range.get() * range.get();
 		boolean doFill = fill.get() && f instanceof RenderUtil;
 		int c = color.get() | 0xFF000000;

@@ -87,7 +87,7 @@ public abstract class EspModule extends Module {
 	protected void onRender(RenderFrame f) {
 		Minecraft mc = Minecraft.getInstance();
 		if (target == null || mc.level == null) return;
-		Camera cam = mc.gameRenderer.getMainCamera();
+		Camera cam = mc.gameRenderer.mainCamera();
 		Vec3 pos = cam.position();
 		Vector3fc fwd = cam.forwardVector();
 		Vec3 start = new Vec3(pos.x + fwd.x() * 0.3, pos.y + fwd.y() * 0.3, pos.z + fwd.z() * 0.3);

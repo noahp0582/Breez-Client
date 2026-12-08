@@ -3,7 +3,7 @@ package breezeclient.breezeclient.core.settings;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 
-/** A GLFW key code; -1 means unbound. */
+/** A key code (SDL scancode); -1 means unbound. */
 public class KeySetting extends Setting<Integer> {
 	public KeySetting(String name, int def) { super(name, def); }
 

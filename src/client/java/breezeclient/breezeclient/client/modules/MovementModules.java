@@ -41,7 +41,7 @@ public final class MovementModules {
 		protected void onTick() {
 			Minecraft mc = Minecraft.getInstance();
 			LocalPlayer p = mc.player;
-			if (p == null || mc.screen != null) return;
+			if (p == null || mc.gui.screen() != null) return;
 			boolean moving = mc.options.keyUp.isDown() && !mc.options.keyDown.isDown();
 			boolean hungry = p.getFoodData().getFoodLevel() <= 6 && !p.getAbilities().mayfly;
 			if (moving && !p.isShiftKeyDown() && !p.isUsingItem() && (whenHungry.get() || !hungry)) {
@@ -83,7 +83,7 @@ public final class MovementModules {
 		protected void onTick() {
 			Minecraft mc = Minecraft.getInstance();
 			LocalPlayer p = mc.player;
-			if (p == null || mc.level == null || mc.screen != null) return;
+			if (p == null || mc.level == null || mc.gui.screen() != null) return;
 			if (!p.isFallFlying()) {
 				if (controller != null) controller.reset();
 				return;
@@ -144,10 +144,10 @@ public final class MovementModules {
 				back = -1;
 			}
 			if (cooldown > 0) cooldown--;
-			if (cooldown > 0 || mc.screen != null || !p.isFallFlying() || p.getDeltaMovement().length() >= minSpeed.get()) return;
+			if (cooldown > 0 || mc.gui.screen() != null || !p.isFallFlying() || p.getDeltaMovement().length() >= minSpeed.get()) return;
 			if (p.getOffhandItem().is(Items.FIREWORK_ROCKET)) {
 				mc.gameMode.useItem(p, InteractionHand.OFF_HAND);
-				p.swing(InteractionHand.OFF_HAND);
+				breezeclient.breezeclient.client.input.Swing.use(p, net.minecraft.world.InteractionHand.OFF_HAND);
 			} else {
 				int slot = CombatUtil.hotbarSlot(p, Items.FIREWORK_ROCKET);
 				if (slot < 0) return;
@@ -157,7 +157,7 @@ public final class MovementModules {
 					back = cur;
 				}
 				mc.gameMode.useItem(p, InteractionHand.MAIN_HAND);
-				p.swing(InteractionHand.MAIN_HAND);
+				breezeclient.breezeclient.client.input.Swing.use(p, net.minecraft.world.InteractionHand.MAIN_HAND);
 			}
 			cooldown = interval.asInt();
 		}
@@ -187,13 +187,13 @@ public final class MovementModules {
 		protected void onEnable() {
 			Minecraft mc = Minecraft.getInstance();
 			LocalPlayer p = mc.player;
-			if (p == null || mc.gameMode == null || mc.screen != null) {
+			if (p == null || mc.gameMode == null || mc.gui.screen() != null) {
 				setEnabled(false);
 				return;
 			}
 			if (offhand.get() && p.getOffhandItem().is(item)) {
 				mc.gameMode.useItem(p, InteractionHand.OFF_HAND);
-				p.swing(InteractionHand.OFF_HAND);
+				breezeclient.breezeclient.client.input.Swing.use(p, net.minecraft.world.InteractionHand.OFF_HAND);
 				setEnabled(false);
 				return;
 			}
@@ -219,7 +219,7 @@ public final class MovementModules {
 			if (wait-- > 0) return;
 			if (p.getMainHandItem().is(item)) {
 				mc.gameMode.useItem(p, InteractionHand.MAIN_HAND);
-				p.swing(InteractionHand.MAIN_HAND);
+				breezeclient.breezeclient.client.input.Swing.use(p, net.minecraft.world.InteractionHand.MAIN_HAND);
 			}
 			if (restore.get() && back >= 0) p.getInventory().setSelectedSlot(back);
 			back = -1;

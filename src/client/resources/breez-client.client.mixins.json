@@ -1,7 +1,7 @@
 {
 	"required": true,
 	"package": "breezeclient.breezeclient.client.mixin",
-	"compatibilityLevel": "JAVA_21",
+	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"EntityMixin",
 		"KeyboardInputMixin",
@@ -18,7 +18,8 @@
 		"EntityRendererMixin",
 		"KeyboardHandlerMixin",
 		"MouseHandlerMixin",
-		"ItemInHandRendererMixin",
+		"FirstPersonHandsMixin",
+		"FirstPersonHandsRendererMixin",
 		"LivingEntityMixin",
 		"AbstractClientPlayerMixin",
 		"GuiMixin",
@@ -27,7 +28,8 @@
 		"PlayerTabOverlayMixin",
 		"PlayerScoreEntryMixin",
 		"ObjectiveMixin",
-		"ConnectionMixin"
+		"ConnectionMixin",
+		"LocalPlayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

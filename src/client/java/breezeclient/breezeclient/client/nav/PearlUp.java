@@ -11,7 +11,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -204,7 +204,7 @@ public final class PearlUp {
 				for (int i = 9; i < 36; i++) {
 					if (p.getInventory().getItem(i).is(Items.ENDER_PEARL)) {
 						if (back < 0) back = p.getInventory().getSelectedSlot();
-						mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, i, p.getInventory().getSelectedSlot(), ClickType.SWAP, p);
+						mc.gameMode.handleContainerInput(p.inventoryMenu.containerId, i, p.getInventory().getSelectedSlot(), ContainerInput.SWAP, p);
 						return status;
 					}
 				}
@@ -245,7 +245,7 @@ public final class PearlUp {
 				p.yRotO = s.yaw();
 				p.xRotO = s.pitch();
 				mc.gameMode.useItem(p, InteractionHand.MAIN_HAND); // the use packet carries this rotation
-				p.swing(InteractionHand.MAIN_HAND);
+				breezeclient.breezeclient.client.input.Swing.use(p, net.minecraft.world.InteractionHand.MAIN_HAND);
 				stage = 2;
 				ticks = 0;
 			}

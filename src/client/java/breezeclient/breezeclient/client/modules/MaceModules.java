@@ -87,7 +87,7 @@ public final class MaceModules {
 		protected void onTick() {
 			Minecraft mc = Minecraft.getInstance();
 			var p = mc.player;
-			if (p == null || mc.gameMode == null || mc.level == null || mc.screen != null) return;
+			if (p == null || mc.gameMode == null || mc.level == null || mc.gui.screen() != null) return;
 			if (p.onGround()) {
 				if (back >= 0 && restore.get()) p.getInventory().setSelectedSlot(back);
 				back = -1;
@@ -141,7 +141,7 @@ public final class MaceModules {
 		protected void onTick() {
 			Minecraft mc = Minecraft.getInstance();
 			var p = mc.player;
-			if (p == null || mc.gameMode == null || mc.screen != null) return;
+			if (p == null || mc.gameMode == null || mc.gui.screen() != null) return;
 			boolean blocking = mc.hitResult instanceof EntityHitResult eh && eh.getEntity() instanceof LivingEntity le && le.isBlocking();
 			if (!blocking) {
 				wait = -1;
