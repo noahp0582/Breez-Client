@@ -1,6 +1,7 @@
 package breezeclient.breezeclient.client.gui;
 
 import breezeclient.breezeclient.core.settings.ActionSetting;
+import breezeclient.breezeclient.core.settings.BlockEntriesSetting;
 import breezeclient.breezeclient.core.settings.BoolSetting;
 import breezeclient.breezeclient.core.settings.ColorSetting;
 import breezeclient.breezeclient.core.settings.EnumSetting;
@@ -16,10 +17,13 @@ public class SettingRow extends Widget {
 	private final Widget control;
 	private final boolean wide;
 	private final boolean button;
+	/** The block list draws its own rows, so it gets no label of its own. */
+	private final boolean bare;
 
 	public SettingRow(Setting<?> s) {
 		this.setting = s;
 		this.button = s instanceof ActionSetting;
+		this.bare = s instanceof BlockEntriesSetting;
 		if (s instanceof ActionSetting a) {
 			control = new Controls.Button(a.name(), a::run);
 			wide = false;
@@ -41,6 +45,9 @@ public class SettingRow extends Widget {
 		} else if (s instanceof StringSetting str) {
 			control = new Controls.StringField(str);
 			wide = false;
+		} else if (s instanceof BlockEntriesSetting be) {
+			control = new BlockEntryEditor(be);
+			wide = true;
 		} else if (s instanceof StringListSetting l) {
 			control = new Controls.ListEditor(l);
 			wide = true;
@@ -61,7 +68,9 @@ public class SettingRow extends Widget {
 			this.h = 0;
 			return 0;
 		}
-		if (wide) {
+		if (bare) {
+			this.h = control.layout(g, x + 2, y, w - 2);
+		} else if (wide) {
 			int ch = control.layout(g, x + 2, y + Controls.ROW_H, w - 2);
 			this.h = Controls.ROW_H + ch;
 		} else {
@@ -74,6 +83,10 @@ public class SettingRow extends Widget {
 
 	@Override
 	public void render(Gfx g, int mx, int my) {
+		if (bare) {
+			control.render(g, mx, my);
+			return;
+		}
 		if (button) {
 			control.render(g, mx, my);
 			if (control.hit(mx, my) && !setting.description().isBlank()) Widget.pendingTooltip = setting.description();
@@ -92,6 +105,7 @@ public class SettingRow extends Widget {
 
 	@Override
 	public boolean click(int mx, int my, int button) {
+		if (bare) return control.click(mx, my, button);
 		if (!setting.isDefault() && button == 0 && mx >= x + w - 11 && mx < x + w && my >= y && my < y + Controls.ROW_H) {
 			setting.reset();
 			return true;

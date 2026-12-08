@@ -722,7 +722,7 @@ public final class Modules {
 			public String usage() { return "blockesp <add|remove|list> [block id]"; }
 			public void run(String[] a, Consumer<String> reply) {
 				if (a.length == 0 || a[0].equalsIgnoreCase("list")) {
-					reply.accept("Blocks: " + String.join(", ", blockEsp.blocks.get()));
+					reply.accept("Blocks: " + blockEsp.blocks.get().stream().map(e -> e.id + (e.enabled ? "" : " (off)")).collect(java.util.stream.Collectors.joining(", ")));
 					return;
 				}
 				if (a.length < 2) { reply.accept("Usage: " + usage()); return; }

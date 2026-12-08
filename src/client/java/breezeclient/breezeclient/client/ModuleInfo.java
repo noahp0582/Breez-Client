@@ -112,7 +112,7 @@ public final class ModuleInfo {
 		m("CustomAccessories", "Cosmetics for yourself: a custom cape, trail, aura and crown. Only you see them.");
 		m("Animations", "Steadier first-person hands: no equip or cooldown dip, swing speed, hand offset and size. Visual only.");
 		m("RegionMap", "HUD map of regions you define (name x1 z1 x2 z2), with an alert when you enter a different one.");
-		m("BlockESP", "Highlights any blocks you choose through walls. Edit the list in the settings or with .blockesp.");
+		m("BlockESP", "Highlights any blocks you choose through walls. Every block has its own switch, color and opacity; add the block you hold or look at, or type an id. Also .blockesp.");
 		m("OreFinder", "Highlights the ores the server has actually sent you, including ancient debris.");
 		m("SeedOres", "Predicts where ores and ancient debris generated using the world seed, even when anti-xray hides them. Set the seed in the Profiles tab.");
 		m("SusChunks", "Finds player bases by specific signatures (spawner stacks, spawners with hoppers, hopper storage, big storage rooms, ender chests, beacons), griefed or raided bases (TNT left behind, fire, obsidian piles, workstations with every chest gone) and lavacasts. Ignores villages, mineshafts, dungeons and other natural structures, ranks finds that touch each other higher, and outlines the whole chunk.");

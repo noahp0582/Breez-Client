@@ -36,6 +36,9 @@ public abstract class EspModule extends Module {
 	/** ARGB color for a hit. */
 	protected abstract int colorOf(BlockState state);
 
+	/** Opacity 0..255 of a hit's box and fill. */
+	protected int alphaOf(BlockState state) { return 255; }
+
 	/** Called once per newly found position (rate limited). Default: nothing. */
 	protected void onFound(BlockPos pos, BlockState state) {}
 
@@ -92,13 +95,14 @@ public abstract class EspModule extends Module {
 		target.forEachWithin(pos, range.get(), p -> {
 			BlockState s = mc.level.getBlockState(p);
 			if (!accept(p, s)) return;
-			int color = colorOf(s);
+			int alpha = alphaOf(s);
+			int line = (colorOf(s) & 0xFFFFFF) | (alpha << 24);
 			double e = 0.002;
-			f.drawBox(p.getX() - e, p.getY() - e, p.getZ() - e, p.getX() + 1 + e, p.getY() + 1 + e, p.getZ() + 1 + e, color | 0xFF000000);
+			f.drawBox(p.getX() - e, p.getY() - e, p.getZ() - e, p.getX() + 1 + e, p.getY() + 1 + e, p.getZ() + 1 + e, line);
 			if (doFill) {
-				((RenderUtil) f).drawFilledBox(p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + 1, p.getZ() + 1, (color & 0xFFFFFF) | 0x40000000);
+				((RenderUtil) f).drawFilledBox(p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + 1, p.getZ() + 1, (line & 0xFFFFFF) | ((alpha * 0x40 / 255) << 24));
 			}
-			if (tracers.get()) f.drawLine(start.x, start.y, start.z, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, color | 0xFF000000);
+			if (tracers.get()) f.drawLine(start.x, start.y, start.z, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, line);
 		});
 	}
 }

@@ -44,6 +44,12 @@ public final class GuiTour {
 		int t = 100;
 		STEPS.add(new Step(10, () -> {
 			mc.options.pauseOnLostFocus = false;
+			var be = breezeclient.breezeclient.client.Modules.blockEsp.blocks;
+			be.reset();
+			be.add("ancient_debris");
+			be.add("spawner");
+			be.find("spawner").enabled = false;
+			be.find("spawner").setOpacity(0.55);
 			breezeclient.breezeclient.client.gui.GuiState.HUD.put("musichud", new int[] {150, 130, 0, 0});
 			BreezClientClient.MODULES.get("MusicHUD").setEnabled(true);
 		}));
@@ -68,9 +74,18 @@ public final class GuiTour {
 			STEPS.add(new Step(t + 14, () -> shot(mc)));
 			t += 30;
 		}
-		for (String module : List.of("StorageESP", "SusChunks", "KillSwitch", "HitBox", "RTPBaseFinder")) {
+		for (String module : List.of("BlockESP", "StorageESP", "SusChunks", "KillSwitch", "HitBox", "RTPBaseFinder")) {
 			final String name = module;
 			STEPS.add(new Step(t, () -> mc.setScreen(new ModuleScreen(BreezClientClient.MODULES.get(name)))));
+			if (name.equals("BlockESP")) STEPS.add(new Step(t + 7, () -> {
+				try {
+					var f = breezeclient.breezeclient.client.gui.BreezScreen.class.getDeclaredField("windows");
+					f.setAccessible(true);
+					((java.util.List<breezeclient.breezeclient.client.gui.Window>) f.get(mc.screen)).get(0).scroll = 150;
+				} catch (ReflectiveOperationException ignored) {
+					// dev tour only
+				}
+			}));
 			STEPS.add(new Step(t + 14, () -> shot(mc)));
 			t += 30;
 		}
